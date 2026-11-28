@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-11-30 向け（月）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **bodycare-vol2**（12/5 分）。prefix は `bc2-`（`bc-` は bodycare-vol1 で使用済み。`grep -c "id: 'bc2-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'ski-vol1'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet 目視 → フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。push は朝 1 回
+- `factory/base/pitch.json` に bodycare-vol2 の特徴文
+- calendar は 2027/2/6 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken（insurance）、piano（music-vol2）、shoe（repair）、stationery（bookstore）、drone（既存））。候補: winery-vol1 ワイナリー、laundry-vol2 コインランドリー2、kindergarten-vol1 幼稚園（nursery と近い・要確認）、aquarium-shop-vol1 アクアリウム・熱帯魚店、bike-shop-vol1 バイク店（cycle-vol1 は自転車）、camera-vol1 カメラ店・写真教室、garden-center-vol1 園芸店（garden-vol1 は造園・要確認）
+- bodycare-vol2 は医療系: 効果の断定は不可（「目安」「個人差あり」を添える）、「症状が続く場合は医療機関へ」帯を必ず入れる、NG は赤を避けて藍。Zen Kaku Gothic New は 700/900 が FONTS にある。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 月曜なのでアプリ枠あり（#18）。推奨: **`apps/stamp-card/` スタンプカードメーカー**（店名／特典「10 個で ¥500 引き」／マス数 6・8・10・12／有効期限／裏面の注意書き → A4 に名刺大 8 面か A6 4 面で面付け、表裏 2 ページ、色 6 種、通し番号、1080 PNG、DEMO は 1 枚＋透かし）。coupon-maker（apps/coupon-maker/index.html）の構造をほぼ流用できる。id の重複（入れ物と入力で同じ id）に注意。listing.md・README.txt・apps/index.html のカード（`  <a class="card" href="coupon-maker/">` の前に挿入）・roadmap #18 行（`\n追加候補は` の前に挿入）。Playwright で面数・通し番号・PNG・console エラーなしを確認
+- 株: 月曜の昼の実行時刻とモードが 3 週間ぶりの判定機会。11/27 は 15:59 で大引け後。日本製鉄 685 円が候補のまま。昼が 15:30 前に「通常」モードで回れば初売買、休場モードなら取りこぼし #8
+
 ## 2026-11-29 向け（日）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **ski-vol1**（12/4 分）。prefix は `ski-`（`grep -c "id: 'ski-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'nengajo-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
