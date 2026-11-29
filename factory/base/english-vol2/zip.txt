@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-english-vol2-2026-11-29
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= english-vol2_2026-11-29.zip
