@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-02 向け（水）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **reform-vol2**（12/7 分）。prefix は `rf2-`（`re2-` は別パックで使用済み。`grep -c "id: 'rf2-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'insurance-vol1'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に reform-vol2 の特徴文
+- calendar は 2027/2/10 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen（ryokan）、garden-center（garden）、shrine は既存）。候補: kimono-vol2、dentist-vol2（dentist-vol1 要確認）、florist は flower-vol1 ありで不可、hotel-vol1（ryokan と近い・要確認）、bakery-vol2、gym-vol3？（gym-vol2 あり・避ける）、izakaya は bar-vol1 と重なる、tatami-vol1 畳店、futon-vol1 寝具店、glass-vol1 ガラス工房・ガラス店、pottery-vol1 陶芸教室（craft 系要確認）
+- reform-vol2 は数字に「（一例）」、「配管の状態で費用が変わります」帯を必ず入れる、実在の工務店名・メーカー名・商品名は不可。Before／After は左右対比のタグ差し替えで（左 BEFORE グレー／右 AFTER 水色）。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ（〜・円を含む数字は M PLUS 1p 900）
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 水曜なのでアプリ枠あり（#19）。推奨: **`apps/name-tag/` 名札・席札メーカー**（名前／ふりがな／所属・肩書／イベント名 → A4 に 10 面（名札 91×55）または 席札（山折り・両面に同じ名前）、CSV 貼り付けで一括、色 6 種、ロゴなし、DEMO は 1 枚＋透かし）。coupon-maker／stamp-card の構造を流用。id の重複（入れ物と入力で同じ id）に注意。listing.md・README.txt・apps/index.html のカード（`  <a class="card" href="stamp-card/">` の前に挿入）・roadmap #19 行（`\n追加候補は` の前に挿入）。Playwright で面数・CSV 貼り付け・PNG・console エラーなしを確認
+- 株: 12/1（火）の昼の実行時刻とモードを確認。11/30 は 15:33（大引け 3 分後）で休場モード・日本製鉄 699 円が候補のまま。実行時刻が毎回早まっているので 15:30 前に入ったら「休場モードのまま候補あり」なら取りこぼし #8（累計 8 件）、「通常モードで買っていれば」初売買
+
 ## 2026-12-01 向け（火）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **insurance-vol1**（12/6 分）。prefix は `ins-`（`grep -c "id: 'ins-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'bodycare-vol2'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`

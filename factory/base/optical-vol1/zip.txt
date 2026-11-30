@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-optical-vol1-2026-11-30
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= optical-vol1_2026-11-30.zip
