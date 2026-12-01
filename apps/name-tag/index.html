@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>名札・席札メーカー｜名簿を貼るだけで A4 に 10 面付け</title>
+<meta name="description" content="名前・ふりがな・所属を 1 行ずつ貼るだけで、名札（名刺大 10 面）か席札（山折り 4 面・両面に名前）を A4 に面付け。イベント名、色 6 種、切り取り線、PNG 書き出し。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#9085e9,#3987e5);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:6px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.cnt{font-size:11.5px;color:var(--ok);margin-top:4px}
+/* ---- A4 ---- */
+.page{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#1b1b1b;display:grid;padding:10mm 14mm;gap:0;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif}
+.page.tag{grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,1fr)}
+.page.seat{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.cp{border:0.3mm dashed #bbb;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.cp .band{height:7mm;background:var(--c);color:#fff;font-size:7pt;font-weight:700;letter-spacing:.12em;display:flex;align-items:center;padding:0 4mm}
+.cp .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2mm 4mm;text-align:center}
+.cp .kana{font-size:7pt;color:#666;letter-spacing:.15em}
+.cp .nm{font-size:22pt;font-weight:900;line-height:1.1;color:#1b1b1b;letter-spacing:.06em;white-space:nowrap}
+.cp .nm.long{font-size:17pt}
+.cp .nm.xlong{font-size:13pt}
+.cp .org{font-size:8pt;color:var(--c);font-weight:700;margin-top:1.5mm}
+.cp .wm{position:absolute;right:2mm;bottom:1mm;font-size:6.5pt;color:#bbb}
+/* seat card: two halves, upper rotated */
+.seat .cp .half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4mm;text-align:center;position:relative}
+.seat .cp .half.top{transform:rotate(180deg);border-bottom:0.3mm dotted #bbb}
+.seat .cp .half .kana{font-size:9pt}
+.seat .cp .half .nm{font-size:30pt}
+.seat .cp .half .nm.long{font-size:23pt}
+.seat .cp .half .nm.xlong{font-size:17pt}
+.seat .cp .half .org{font-size:10pt}
+.seat .cp .half .ev{position:absolute;left:4mm;bottom:3mm;font-size:7pt;color:#888;letter-spacing:.1em}
+.seat .cp .stripe{position:absolute;left:0;right:0;top:0;height:4mm;background:var(--c)}
+.cp.empty{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 4mm,#fff 4mm,#fff 8mm)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">▭</span><span>名札・席札メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">名簿を貼るだけで A4 に面付け</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 1 枚まで・透かしあり</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>内容</h3>
+    <label>イベント名（帯に出ます）</label><input type="text" id="event" value="〇〇周年記念パーティー">
+    <label>名簿（1 行 1 人: 名前, ふりがな, 所属 ／ カンマかタブ区切り）</label>
+    <textarea id="list">山田 太郎, やまだ たろう, 〇〇株式会社
+佐藤 花子, さとう はなこ, 実行委員
+鈴木 一郎, すずき いちろう, 〇〇大学
+高橋 美咲,, ご来賓</textarea>
+    <div class="cnt" id="cnt"></div>
+    <h3>レイアウト</h3>
+    <div class="row">
+      <div><label>種類</label><select id="mode"><option value="tag">名札（名刺大 × 10 面）</option><option value="seat">席札（山折り × 4 面・両面）</option></select></div>
+      <div><label>色</label><div class="sw" id="sw"></div></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="kanaOn" checked> ふりがなを出す</label>
+    <label class="chk"><input type="checkbox" id="orgOn" checked> 所属を出す</label>
+    <label class="chk"><input type="checkbox" id="cut" checked> 切り取り線（点線）を印刷する</label>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="csv">名簿を CSV で保存</button>
+    <button class="btn" id="png">1 人目を PNG（1080×660）</button>
+    <div class="note">入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。名札は 91×55mm 相当の 10 面、席札は 100×148mm の山折り（上半分は逆さに印刷されるので折ると両面から読めます）。表計算からコピーして貼り付けると、タブ区切りのまま読み込めます。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（1 枚・透かし）
+const COLORS=['#2f6fdb','#1f5a3a','#7b1e3a','#c9a227','#e5484d','#3b3b3b'];
+const $=id=>document.getElementById(id);
+const KEY='name-tag-v1';
+let S=load()||{event:'〇〇周年記念パーティー',list:$('list').value,mode:'tag',color:COLORS[0],kanaOn:true,orgOn:true,cut:true};
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function people(){return S.list.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const a=l.split(/\t|,|、|，/).map(s=>s.trim());return {name:a[0]||'',kana:a[1]||'',org:a[2]||''};}).filter(p=>p.name);}
+function nmClass(n){const L=[...n].length;return L>=10?'nm xlong':L>=7?'nm long':'nm';}
+function buildSide(){
+  $('event').value=S.event;$('list').value=S.list;$('mode').value=S.mode;$('kanaOn').checked=S.kanaOn;$('orgOn').checked=S.orgOn;$('cut').checked=S.cut;
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});
+}
+$('event').oninput=()=>{S.event=$('event').value;render();};
+$('list').oninput=()=>{S.list=$('list').value;render();};
+$('mode').onchange=()=>{S.mode=$('mode').value;render();};
+for(const k of ['kanaOn','orgOn','cut'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+function tagCard(p){const bd=S.cut?'':'border-color:transparent;';
+  return `<div class="cp" style="${bd}"><div class="band">${esc(S.event)}</div><div class="body">${S.kanaOn?`<div class="kana">${esc(p.kana)||'&nbsp;'}</div>`:''}<div class="${nmClass(p.name)}">${esc(p.name)}</div>${S.orgOn?`<div class="org">${esc(p.org)||'&nbsp;'}</div>`:''}</div>${DEMO?'<div class="wm">DEMO</div>':''}</div>`;}
+function seatCard(p){const bd=S.cut?'':'border-color:transparent;';const half=cls=>`<div class="half ${cls}"><div class="stripe"></div>${S.kanaOn?`<div class="kana">${esc(p.kana)||'&nbsp;'}</div>`:''}<div class="${nmClass(p.name)}">${esc(p.name)}</div>${S.orgOn?`<div class="org">${esc(p.org)||'&nbsp;'}</div>`:''}<div class="ev">${esc(S.event)}</div></div>`;
+  return `<div class="cp" style="${bd}">${half('top')}${half('bottom')}${DEMO?'<div class="wm">DEMO</div>':''}</div>`;}
+function render(){
+  save();const ps=people();const per=S.mode==='tag'?10:4;let pages=Math.max(1,Math.ceil(ps.length/per));if(DEMO)pages=Math.min(pages,1);let html='';
+  for(let pg=0;pg<pages;pg++){html+=`<div class="page ${S.mode}" style="--c:${S.color}">`;for(let k=0;k<per;k++){const p=ps[pg*per+k];html+=p?(S.mode==='tag'?tagCard(p):seatCard(p)):`<div class="cp empty" style="${S.cut?'':'border-color:transparent'}"></div>`;}html+='</div>';}
+  $('pages').innerHTML=html;$('cnt').textContent=`${ps.length} 人 → A4 ${pages} 枚（${S.mode==='tag'?'10':'4'} 面／枚）`;
+}
+function drawTag(p,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=S.color;x.fillRect(0,0,W,H*0.14);x.fillStyle='#fff';x.font=`700 ${H*0.06}px ${F}`;x.textBaseline='middle';x.fillText(S.event,W*0.05,H*0.07);
+  x.textAlign='center';if(S.kanaOn&&p.kana){x.fillStyle='#666';x.font=`500 ${H*0.07}px ${F}`;x.fillText(p.kana,W/2,H*0.36);}
+  x.fillStyle='#1b1b1b';let fs=H*0.26;x.font=`900 ${fs}px ${F}`;while(x.measureText(p.name).width>W*0.9&&fs>H*0.1){fs*=0.92;x.font=`900 ${fs}px ${F}`;}x.fillText(p.name,W/2,H*0.58);
+  if(S.orgOn&&p.org){x.fillStyle=S.color;x.font=`700 ${H*0.08}px ${F}`;x.fillText(p.org,W/2,H*0.82);}
+  if(DEMO){x.fillStyle='rgba(0,0,0,.2)';x.font=`900 ${H*0.3}px ${F}`;x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>{const p=people()[0];if(!p)return toast('名簿が空です');drawTag(p,1080,660).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='name_tag.png';a.click();toast('PNG を保存');},'image/png');};
+$('csv').onclick=()=>{const rows=[['名前','ふりがな','所属'],...people().map(p=>[p.name,p.kana,p.org])];const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='name_list.csv';a.click();toast('CSV を保存');};
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>

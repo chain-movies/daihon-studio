@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-03 向け（木）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **petsalon-vol1**（12/8 分）。prefix は `ps-`（`grep -c "id: 'ps-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'reform-vol2'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に petsalon-vol1 の特徴文
+- calendar は 2027/2/12 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine）。候補: futon-vol1 寝具店、glass-vol1 ガラス工房、kimono-vol2 着物 Vol.2（成人式・レンタル。seijin-vol1 と要確認）、hotel-vol1 ビジネスホテル（ryokan と分ける）、bakery-vol2、dental-vol3 は避ける、daycare-vol2（daycare-vol1 要確認）、shoe-repair は repair-vol1 で不可、cleaning-vol2 ハウスクリーニング Vol.2（cleaning-vol1 あり・要確認）、butcher は入れ済み、honey-vol1 養蜂・はちみつ、tea-vol2 は tea-vol1 あり
+- petsalon-vol1 のフォント: brief の Zen Maru Gothic・Hachi Maru Pop が FONTS にあるか先に確認（`node -e "const d=require('./telop/designs.js');console.log(d.FONTS['Zen Maru Gothic'],d.FONTS['Hachi Maru Pop'])"`）。無ければ Noto Sans JP 700／900 と Mochiy Pop One（1 つ）に置き換える。価格には「（一例）」を付ける。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 木曜なのでアプリ枠なし（金曜 #20 の候補: `apps/menu-board/` 黒板風メニューボード画像（1080×1350・1920×1080、手書き風フォント 1 つ、項目 10 行、価格右寄せ）か `apps/gift-tag/` ギフトタグ・ラッピングシール（A4 に 24 面の丸・角丸）。stamp-card／name-tag の構造を流用）
+- 株: 12/2（水）の昼の実行時刻とモードを確認。12/1 は昼の実行が無く、夜 23:37 の日報が初めて「大引け後（評価のみ）」モード＝当日の日付を認識できていた。昼が「休場モード・候補あり」なら取りこぼし #8、「通常モード」で買っていれば初売買
+
 ## 2026-12-02 向け（水）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **reform-vol2**（12/7 分）。prefix は `rf2-`（`re2-` は別パックで使用済み。`grep -c "id: 'rf2-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'insurance-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
