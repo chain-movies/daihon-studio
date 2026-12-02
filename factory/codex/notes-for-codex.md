@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-04 向け（金）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **cowork-vol1**（12/9 分）。prefix は `cw-`（`grep -c "id: 'cw-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'petsalon-vol1'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に cowork-vol1 の特徴文
+- calendar は 2027/2/14 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine、hotel は既存）。候補: glass-vol1 ガラス工房、kimono-vol2（seijin-vol1 と要確認）、daycare-vol2 介護 Vol.2（daycare-vol1 あり）、cleaning-vol2（cleaning-vol1 あり）、bakery-vol2、valentine-vol1 バレンタイン・ホワイトデー（season 系要確認・2/14 直前なので遅い。見送り）、hinamatsuri-vol1 ひな祭り・春の行事（3 月向け・間に合う）、graduation-vol1 卒業・入学（3〜4 月向け・間に合う。school 系と要確認）、moving-vol1 引越し（3 月向け）
+- cowork-vol1 の価格は「（一例）」を付ける。Zen Kaku Gothic New は 700/900 が FONTS にある。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ（「1Gbps」は英数字のみなので可）
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 金曜なのでアプリ枠あり（#20）。推奨: **`apps/menu-board/` 黒板風メニューボード画像メーカー**（店名／見出し／項目 最大 12 行（名前・補足・価格）／一言 → 1080×1350（縦）・1080×1080・1920×1080 の PNG。背景: 黒板・白板・クラフト紙の 3 種、チョーク風の色 6 種、手書き風フォントは Google Fonts の 1 つ（Yomogi か Zen Kurenaido。cdnjs 不可なので fonts.googleapis.com の link は使わず、ない場合は system-ui 丸ゴシックで）、価格は右寄せでドットリーダー、DEMO は透かし）。Canvas で描画し PNG 書き出し。listing.md・README.txt・apps/index.html のカード（`  <a class="card" href="name-tag/">` の前に挿入）・roadmap #20 行（`\n追加候補は` の前に挿入）。Playwright で 3 サイズの PNG が出ること・12 行で収まること・console エラーなしを確認
+- 株: 12/3（木）の昼の実行時刻とモードを確認。12/2 は 12:38（取引時間内）なのに休場モードだった＝バグの直接確認。候補が出て休場モードのままなら取りこぼし #8
+
 ## 2026-12-03 向け（木）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **petsalon-vol1**（12/8 分）。prefix は `ps-`（`grep -c "id: 'ps-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'reform-vol2'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
