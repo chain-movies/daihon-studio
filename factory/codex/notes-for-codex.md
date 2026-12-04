@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-06 向け（日）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **tax-vol1**（12/11 分）。prefix は `tx-`（`grep -c "id: 'tx-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'xmas-vol1'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に tax-vol1 の特徴文
+- calendar は 2027/2/18 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine、hotel、moving）。候補: cleaning-vol2（cleaning-vol1 あり・Vol.2 扱い可）、bakery-vol2、kimono-vol2（seijin-vol1 と要確認）、daycare-vol2、whiteday-vol1 ホワイトデー（3/14 向け・2/18 Release なら間に合う）、newlife-vol1 新生活・引越し応援（moving と重なるので不可）、spring-sale-vol1 春の新生活セール（家電・家具店向け・interior 系要確認）、mothersday-vol1 母の日（5 月向け・早すぎるが季節枠として可）、golden-week-vol1 GW 観光（4 月末向け）
+- tax-vol1 は金融・税務系: 数字は「（一例）」「要件あり」、断定しない。制度の固有名詞（青色申告・確定申告）はそのままでよい。実在の事務所名は不可。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ（「3/15」は可、「65 万円」は M PLUS 1p 900）
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 日曜なのでアプリ枠なし（月曜 #21 の候補: `apps/gift-tag/` ギフトタグ・ラッピングシール（A4 に 24 面の丸・角丸、Merry Christmas／Thank you／手書き欄、色 6 種、12 月の需要）を推奨。coupon-maker／stamp-card の構造を流用）
+- 株: 週末は休場。12/4 の実行は 08:59（寄り付き 1 分前）と 22:23 で取引時間内なし。候補のネクソン・武田は 1 単元買えない価格なので対象外。月曜の昼の実行時刻とモードを確認
+
 ## 2026-12-05 向け（土）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **xmas-vol1**（12/10 分）。prefix は `xm-`（`grep -c "id: 'xm-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'cowork-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
