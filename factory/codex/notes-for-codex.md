@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-07 向け（月）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **nail-vol2**（12/12 分）。prefix は `nl2-`（`nl-` は nail-vol1 で使用済み。`grep -c "id: 'nl2-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'tax-vol1'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に nail-vol2 の特徴文
+- calendar は 2027/2/20 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine、hotel、moving、whiteday は sweets-vol2 と近い）。候補: bakery-vol2、kimono-vol2（seijin-vol1 と要確認）、daycare-vol2、mothersday-vol1 母の日（5 月向け・2/20 なら早いが可）、newstaff-vol1 新入社員研修・入社式（4 月向け。recruit 系要確認）、hvac-vol1 エアコン工事（electric-vol1 と要確認・cleaning-vol2 と重なる→不可）、locksmith-vol1 鍵屋（repair-vol1 に合鍵あり→不可）、signage-vol1 看板屋、printing-vol1 印刷会社
+- nail-vol2 のフォント: Zen Maru Gothic 700/900・Kaisei Decol 700 は FONTS にある。価格には「（一例）」、「持ち 3〜4 週間（目安）」のように断定しない。注意帯はやわらかい色（ローズ／モーヴ）。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 月曜なのでアプリ枠あり（#21）。推奨: **`apps/gift-tag/` ギフトタグ・ラッピングシール メーカー**（文言: Merry Christmas／Thank you／Happy Birthday／自由入力、差出人（From）・宛名（To）の手書き欄、形: 丸（直径 40mm × 35 面）・角丸四角（50×30mm × 24 面）・タグ型（穴の印付き・12 面）、色 6 種、A4 面付け、切り取り線、DEMO は 1 枚＋透かし。stamp-card／name-tag の構造を流用。id の重複に注意）。listing.md・README.txt・apps/index.html のカード（`  <a class="card" href="menu-board/">` の前に挿入）・roadmap #21 行（`\n追加候補は` の前に挿入）。Playwright で面数・3 形状・PNG・console エラーなしを確認
+- 株: 月曜 12/7 の昼の実行時刻とモードを確認。12/2 の 12:38 以外は取引時間内に入っていない。候補が出て休場モードのままなら取りこぼし #8
+
 ## 2026-12-06 向け（日）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **tax-vol1**（12/11 分）。prefix は `tx-`（`grep -c "id: 'tx-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'xmas-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
