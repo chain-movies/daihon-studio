@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-insurance-vol1-2026-12-06
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= insurance-vol1_2026-12-06.zip

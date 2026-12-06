@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-08 向け（火）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **repair-vol1**（12/13 分）。prefix は `rp-`（`grep -c "id: 'rp-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'nail-vol2'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に repair-vol1 の特徴文
+- calendar は 2027/2/22 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine、hotel、moving、whiteday、printing（nengajo の title に印刷あり）、locksmith（repair に合鍵あり））。候補: mothersday-vol1 母の日（5 月向け）、newstaff-vol1 新入社員研修（recruit／seminar と要確認）、kimono-vol2（seijin-vol1 と要確認）、daycare-vol2、curtain-vol1 カーテン・インテリア店（interior 系要確認）、bento-vol2、hanko-vol1 はんこ屋（nengajo title に「はんこ」→不可）、aroma-vol1 アロマ・リラクゼーション（esthe と要確認）、bath-vol1 銭湯・サウナ（onsen 不可と同じ理由で要確認）
+- repair-vol1 のフォント: Shippori Antique B1 は 400 のみ（brief の「1 つ」用）。Zen Kaku Gothic New 700/900 可。ブランド名は出さない（Q&A の「高級ブランドでも？」は「海外ブランドでも？」程度に）。価格には「（一例）」。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 火曜なのでアプリ枠なし（水曜 #22 の候補: `apps/price-tag/` 値札・プライスカード（A4 に 20 面、商品名・価格・税込表記・一言、色 6 種）か `apps/thanks-card/` サンクスカード・納品カード（名刺大 10 面、手書き欄）。stamp-card／gift-tag の構造を流用）
+- 株: 12/7（月）の昼の実行時刻とモードを確認。12/2 の 12:38 以外は取引時間内に入っていない。候補が出て休場モードのままなら取りこぼし #8
+
 ## 2026-12-07 向け（月）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **nail-vol2**（12/12 分）。prefix は `nl2-`（`nl-` は nail-vol1 で使用済み。`grep -c "id: 'nl2-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'tax-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
