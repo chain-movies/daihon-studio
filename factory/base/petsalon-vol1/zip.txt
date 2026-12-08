@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-petsalon-vol1-2026-12-08
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= petsalon-vol1_2026-12-08.zip

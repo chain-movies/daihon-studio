@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-10 向け（木）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **driving-vol1**（12/15 分）。prefix は `dv-`（`grep -c "id: 'dv-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'photo-vol2'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に driving-vol1 の特徴文
+- calendar は 2027/2/26 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine、hotel、moving、whiteday、printing、locksmith、eyelash（lash-vol1 あり）、mens（barber-vol1 あり））。候補: bento-vol2（bento-vol1 あり・Vol.2 扱い可）、daycare-vol2、kimono-vol2（seijin-vol1 と要確認）、newstaff-vol1 新入社員研修（recruit／seminar と要確認）、rice-vol1 米屋・精米店（agri 系と要確認）、tofu-vol1 豆腐店、liquor-vol1 酒屋・酒販店（sake-vol1 酒蔵・bar と分ける）、cram-vol1 は juku 系あり不可、vending-vol1 自販機・無人販売所、car-wash-vol1 洗車・コーティング（car-vol1 と要確認）
+- driving-vol1 のフォント: Noto Sans JP 700/900・M PLUS 1p 900・Zen Kaku Gothic New 700・BIZ UDPGothic 700 はすべて FONTS にある。NG は赤 #d7263d 可（brief に「NG のみ」とある）。価格には「（一例）」。実在の教習所名・自動車ブランド名は不可。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 木曜なのでアプリ枠なし（金曜 #23 の候補: `apps/thanks-card/` サンクスカード・納品カード（名刺大 10 面・手書き欄・QR なし）か `apps/calendar-card/` 卓上カレンダー 1 か月（A4 横 1 枚・祝日なし・定休日マーク）。stamp-card／price-tag の構造を流用）
+- 株: 12/9（水）の昼の実行時刻とモードを確認。12/8 は 19:00（大引け後）で日本製鉄 695 円が候補のまま。15:30 前に入って休場モードのまま候補ありなら取りこぼし #8
+
 ## 2026-12-09 向け（水）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **photo-vol2**（12/14 分）。prefix は `ph2-`（`ph-` は photo-vol1 で使用済み。`grep -c "id: 'ph2-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'repair-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
