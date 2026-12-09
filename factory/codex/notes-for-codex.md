@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-11 向け（金）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **hotel-vol1**（12/16 分）。prefix は `ht-`（`grep -c "id: 'ht-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'driving-vol1'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`（12/10 はコンテナがリセットされてフォントキャッシュが消えていた。fetch は 27 面・失敗 0 で約 1 分）。scratchpad のパスも変わることがあるので、環境の案内に出ている最新のパスを使う
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に hotel-vol1 の特徴文
+- calendar は 2027/2/28 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine、hotel、moving、whiteday、printing、locksmith、eyelash、mens）。候補: bento-vol2（bento-vol1 あり・Vol.2 扱い可）、daycare-vol2、kimono-vol2（seijin-vol1 と要確認）、newstaff-vol1 新入社員研修（recruit／seminar と要確認）、rice-vol1 米屋（agri 系と要確認）、vending-vol1 自販機・無人販売所、carwash-vol1 洗車・コーティング（car-vol1／carservice-vol2 と要確認）、stationery は bookstore と重なり不可、knife-vol1 刃物店・包丁研ぎ、kimono は要確認
+- hotel-vol1 のフォント: Shippori Mincho B1・Noto Sans JP 700/900・M PLUS 1p 900・Zen Kaku Gothic New 700 はすべて FONTS にある。価格には「（一例）」。実在のホテル名・チェーン名は不可。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ（「15:00／11:00」は M PLUS 1p 900）
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 金曜なのでアプリ枠あり（#23）。推奨: **`apps/thanks-card/` サンクスカード・納品カード メーカー**（店名／見出し（Thank you・ご購入ありがとうございます）／本文 3 行／手書き欄／SNS の ID（文字だけ・QR なし）→ 名刺大 10 面 or ハガキ半分 4 面を A4 に面付け、色 6 種、下地 4 種、切り取り線、1080×660 PNG、DEMO は 1 枚＋透かし。gift-tag／price-tag の構造を流用）。listing.md・README.txt・apps/index.html のカード（`  <a class="card" href="price-tag/">` の前に挿入）・roadmap #23 行（`\n追加候補は` の前に挿入）。Playwright で面数・PNG・console エラーなしを確認
+- 株: 12/10（木）の昼の実行時刻とモードを確認。12/9 は 18:58（大引け後）で候補なし。日本製鉄は候補から外れた。新しい候補が出て休場モードのままなら取りこぼし #8
+
 ## 2026-12-10 向け（木）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **driving-vol1**（12/15 分）。prefix は `dv-`（`grep -c "id: 'dv-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'photo-vol2'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`
