@@ -1,5 +1,16 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-12 向け（土）
+- 次の実装対象は `node factory/calendar.mjs next-design` → **bookstore-vol1**（12/17 分）。prefix は `bk-`（`bs-` は別パックで使用済み。`grep -c "id: 'bk-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'hotel-vol1'` の行の直後に追加
+- 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`（コンテナがリセットされると消える。fetch は約 1 分）。scratchpad のパスは環境の案内に出ている最新のものを使う
+- 20 デザイン → 検証（count 20・id 重複なし・font/weight すべて FONTS 内、variants の font も含めて）→ `--quick` → contact_sheet を Read で目視（フルチェーンを始める前に）→ フルチェーン（build_pack → gen_gallery → base_kit --ref main --split 10 → gen_howto_caps）を背景で回し `exit 0` を確認してから commit。待つ側で `S=...` を改めて設定してから until ループ。push は朝 1 回
+- `factory/base/pitch.json` に bookstore-vol1 の特徴文
+- calendar は 2027/3/2 以降に 2 本追加（id が queue と PACKS にないこと＋業種タイトルの grep 重複なし。見送り済み: hoken、piano、shoe、stationery、drone、camera、bike、kindergarten、onsen、garden-center、shrine、hotel、moving、whiteday、printing、locksmith、eyelash、mens）。候補: bento-vol2（bento-vol1 あり・Vol.2 扱い可）、daycare-vol2、kimono-vol2（seijin-vol1 と要確認）、newstaff-vol1 新入社員研修（recruit／seminar と要確認）、rice-vol1 米屋（agri 系と要確認）、carwash-vol1 洗車（car-vol1／carservice-vol2 と要確認）、hinamatsuri は入れ済み、kids-photo は photo-vol2 と重なる、eyeglass は optical あり、futsal-vol1 フットサル場（sports 系と要確認）、boulder-vol1 ボルダリングジム（gym 系と要確認）
+- bookstore-vol1 のフォント: Klee One は 600 のみ（brief の「1 つ」用。手書き風は 1 パック 1 つまで）。Zen Old Mincho 900・Shippori Mincho B1 800 可。実在の書店名・出版社名・書名は不可（書名は「〇〇」）。価格には「（一例）」。「★★★★☆」の星は Noto Sans JP で可。右寄せ（x 'right'）のデザインで tag 'above' や sub が本文より長いとはみ出す → `{ x: 'left', y: 'middle', margin: 120 }`。Dela Gothic One は数字・英字のみ
+- 報告の先頭は `node factory/status.mjs --md`。CSV 件数は `ls factory/base/items_0*.csv | wc -l`
+- 土曜なのでアプリ枠なし（月曜 #24 の候補: `apps/calendar-card/` 月間カレンダー・営業日カレンダー（年月を選ぶと A4 横 1 枚、定休日の曜日にマーク、イベント 5 件まで書き込み、色 6 種、PNG）か `apps/table-tent/` 卓上 POP・三角 POP（A4 を三つ折り、表裏に同じ内容、QR なし）。stamp-card／thanks-card の構造を流用）
+- 株: 12/11（金）の昼の実行時刻とモードを確認。今週は月曜 15:34 以外すべて夜か大引け後。週末は休場
+
 ## 2026-12-11 向け（金）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **hotel-vol1**（12/16 分）。prefix は `ht-`（`grep -c "id: 'ht-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'driving-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`（12/10 はコンテナがリセットされてフォントキャッシュが消えていた。fetch は 27 面・失敗 0 で約 1 分）。scratchpad のパスも変わることがあるので、環境の案内に出ている最新のパスを使う

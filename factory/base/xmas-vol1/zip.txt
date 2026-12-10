@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-xmas-vol1-2026-12-10
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= xmas-vol1_2026-12-10.zip
