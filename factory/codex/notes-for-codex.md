@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-13 向け（日）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **moving-vol2**（引越し・繁忙期の予約と見積もり、Release 12/18）。prefix は `mv2-`（`mv-` は moving-vol1 で使用済み）
+- brief は calendar.json の moving-vol2 を読む。価格は全部「一例」、実在の引越し会社名は不可。NG（×）/OK（○）の対はタグ色で区別（朱／深緑）
+- PACKS は `'bookstore-vol1'` の行の直後に `'moving-vol2': { name: '引越し・繁忙期の予約と見積もり テロップ集', short: '引越し vol.2', price: 1980 }` を追加
+- フォント: Noto Sans JP 700/900・M PLUS 1p 900・Zen Kaku Gothic New 700・BIZ UDPGothic 700。Dela Gothic One は数字のみ
+- 日曜なのでアプリは無し。月曜（12/14）は #24 を apps/calendar-card/（月間カレンダー付きカード）か apps/table-tent/（卓上三角 POP）のどちらか
+- calendar.json は 2027/3/4 以降を 2 本追加（候補: carwash-vol1 洗車・コーティング、rice-vol1 米屋・精米店、bento-vol2、daycare-vol2、newstaff-vol1、kimono-vol2。seminar-vol1・kimono-vol1・bento-vol1 は既存なのでタイトル重複に注意）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-12 向け（土）
 - 次の実装対象は `node factory/calendar.mjs next-design` → **bookstore-vol1**（12/17 分）。prefix は `bk-`（`bs-` は別パックで使用済み。`grep -c "id: 'bk-" telop/designs.js` が 0 を確認してから）。PACKS 行は `'hotel-vol1'` の行の直後に追加
 - 最初に `[ -f telop/fontcache/fonts.css ] && echo fontcache-ok || node factory/fetch_fonts.mjs`（コンテナがリセットされると消える。fetch は約 1 分）。scratchpad のパスは環境の案内に出ている最新のものを使う
