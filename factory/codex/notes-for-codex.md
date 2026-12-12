@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-14 向け（月）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **drugstore-vol1**（ドラッグストア・薬局 商品紹介、Release 12/19）。prefix は `ds-`（未使用を確認済み）
+- brief は calendar.json の drugstore-vol1 を読む。効果の断定は不可（「目安」「個人差あり」「用法・用量を守る」）。実在のチェーン名・商品名は不可。価格は「一例」。レッド #d7263d は特売のみ
+- PACKS は `'moving-vol2'` の行の直後に `'drugstore-vol1': { name: 'ドラッグストア・薬局 商品紹介 テロップ集', short: 'ドラッグストア', price: 1980 }` を追加
+- フォント: Noto Sans JP 700/900・M PLUS 1p 900・Zen Maru Gothic 700・BIZ UDPGothic 700
+- 月曜なのでアプリ 1 本（#24）: apps/table-tent/（卓上三角 POP メーカー: A4 1 枚で 2 面の三角 POP、見出し・価格・一言・QR 用の余白、折り線）を優先。listing.md・README.txt・apps/index.html のカード（`<a class="card" href="thanks-card/">` の前に挿入）・roadmap #24 の行を忘れない。Playwright で console エラーなし・はみ出しなしを確認
+- calendar.json は 2027/3/6 以降を 2 本追加（候補: bento-vol2、daycare-vol2、newstaff-vol1、kimono-vol2、tennis は追加済み。seminar-vol1・kimono-vol1・bento-vol1 は既存なのでタイトル重複に注意）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-13 向け（日）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **moving-vol2**（引越し・繁忙期の予約と見積もり、Release 12/18）。prefix は `mv2-`（`mv-` は moving-vol1 で使用済み）
 - brief は calendar.json の moving-vol2 を読む。価格は全部「一例」、実在の引越し会社名は不可。NG（×）/OK（○）の対はタグ色で区別（朱／深緑）
