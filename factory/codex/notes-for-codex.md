@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-15 向け（火）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **funeral-vol2**（葬儀 Vol.2 家族葬プラン・事前相談、Release 12/20）。prefix は `fn2-`（`fn-` は funeral-vol1 で使用済み、`fn2-` は未使用を確認済み）
+- brief は calendar.json の funeral-vol2 を読む。**赤は使わない**（注意帯も藍）。価格は「一例・税込」、実在の葬儀社名・式場名は不可。トーンは落ち着いた明朝中心、burst スタンプは使わない
+- PACKS は `'drugstore-vol1'` の行の直後に `'funeral-vol2': { name: '葬儀 Vol.2 家族葬プラン・事前相談 テロップ集', short: '葬儀 vol.2', price: 1980 }` を追加
+- フォント: Shippori Mincho B1 800・Zen Old Mincho 900・Noto Sans JP 500/700・BIZ UDPGothic 700
+- 火曜なのでアプリは無し。水曜（12/16）は #25 の候補: apps/calendar-card/（月間カレンダー付きカード）か apps/receipt-memo/（手書き領収書・お品書きメモ）
+- calendar.json は 2027/3/8 以降を 2 本追加（候補: swim-vol1 スイミングスクール、bento-vol2 は bento-vol1 が未実装なので不可、kimono-vol2 は seijin-vol1 と被るので「着物レンタル」以外の切り口に。使用済みで被りやすい語: 成人式・便利屋・片付け・自転車・サイクル。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-14 向け（月）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **drugstore-vol1**（ドラッグストア・薬局 商品紹介、Release 12/19）。prefix は `ds-`（未使用を確認済み）
 - brief は calendar.json の drugstore-vol1 を読む。効果の断定は不可（「目安」「個人差あり」「用法・用量を守る」）。実在のチェーン名・商品名は不可。価格は「一例」。レッド #d7263d は特売のみ

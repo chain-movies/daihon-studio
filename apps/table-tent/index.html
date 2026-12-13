@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卓上三角 POP メーカー｜A4 を折るだけのテントカード</title>
+<meta name="description" content="見出し・商品名・価格・一言・店名を入れるだけで、卓上に立てる三角 POP（テントカード）を A4 1 枚で作成。大（A4 で 1 台）と小（A4 で 2 台）、表裏別内容、文字色 6 種、下地 4 種、QR・ロゴ画像の差し込み、折り線、PNG 書き出し。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f08a24,#c9a227);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:6px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.sub2{border-left:2px solid var(--line);padding-left:8px;margin-top:4px}
+/* ---- A4 ---- */
+.page{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#1b1b1b;display:grid;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;position:relative}
+.page.L{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.page.S{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.pn{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--bg2);padding:10mm 14mm}
+.S .pn{padding:7mm 8mm}
+.pn.flip{transform:rotate(180deg)}
+.pn .fold{position:absolute;left:0;right:0;bottom:0;border-bottom:0.3mm dashed #b5b5b5}
+.pn .fold i{position:absolute;right:3mm;bottom:0.6mm;font-size:5.5pt;color:#aaa;font-style:normal}
+.nocut .fold{border-color:transparent}.nocut .fold i{display:none}
+.S .pn.left{border-right:0.3mm dashed #b5b5b5}.nocut .S .pn.left,.S.nocut .pn.left{border-right-color:transparent}
+.pn .hd{font-weight:900;color:#fff;background:var(--c);line-height:1.2;letter-spacing:.06em;padding:1.2mm 6mm;border-radius:1.2mm;font-size:13pt;margin-bottom:5mm}
+.pn.nobar .hd{background:transparent;color:var(--c);padding:0;border-bottom:0.6mm solid var(--c);border-radius:0;margin-bottom:5mm}
+.S .pn .hd{font-size:9.5pt;padding:1mm 4mm;margin-bottom:3mm}
+.pn .mn{font-weight:900;color:#1b1b1b;line-height:1.15;letter-spacing:.02em;font-size:36pt;white-space:pre-wrap}
+.S .pn .mn{font-size:22pt}
+.pn .mn.long{font-size:26pt}.S .pn .mn.long{font-size:16pt}
+.pn .mn.vlong{font-size:19pt}.S .pn .mn.vlong{font-size:12.5pt}
+.pn .pr{font-weight:900;color:var(--c);font-size:44pt;line-height:1.1;margin-top:3mm;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.S .pn .pr{font-size:26pt;margin-top:2mm}
+.pn .pr small{font-size:40%;font-weight:700;margin-left:1mm;letter-spacing:0}
+.pn .one{color:#444;font-size:12pt;line-height:1.5;margin-top:3mm;white-space:pre-wrap}
+.S .pn .one{font-size:8.5pt;margin-top:2mm}
+.pn .ft{position:absolute;left:0;right:0;bottom:4mm;font-size:8pt;color:var(--c);font-weight:700;letter-spacing:.1em}
+.S .pn .ft{font-size:6.5pt;bottom:3mm}
+.pn .img{position:absolute;right:8mm;bottom:9mm;width:24mm;height:24mm;object-fit:contain;background:#fff;border:0.3mm solid #ddd;border-radius:1mm}
+.S .pn .img{width:16mm;height:16mm;right:5mm;bottom:7mm}
+.pn .img.ph{display:flex;align-items:center;justify-content:center;font-size:6pt;color:#aaa;border-style:dashed}
+.pn .wm{position:absolute;left:3mm;bottom:1.5mm;font-size:6pt;color:#bbb}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">▲</span><span>卓上三角 POP メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">A4 を折るだけのテントカード</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 1 枚まで・透かしあり</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>表面</h3>
+    <label>見出し（帯）</label>
+    <select id="preset"><option>本日のおすすめ</option><option>期間限定</option><option>人気 No.1</option><option>新メニュー</option><option>店長イチオシ</option><option>ご案内</option><option value="__custom">自由入力…</option></select>
+    <input type="text" id="custom" placeholder="自由入力（例: 冬のあったかメニュー）" style="margin-top:6px" hidden>
+    <label>商品名・メイン文（1〜2 行）</label>
+    <textarea id="mn">牡蠣の
+クリームパスタ</textarea>
+    <div class="row"><div><label>価格（数字か文字）</label><input type="text" id="pr" placeholder="例: 1480 / 時価 / 空欄"></div><div><label>税表記</label><select id="tax"><option value="込">税込</option><option value="抜">税抜</option><option value="">なし</option></select></div></div>
+    <label>一言（2 行まで）</label>
+    <textarea id="one">広島県産の牡蠣をたっぷり。
+数量限定です。</textarea>
+    <label>店名・差出人</label><input type="text" id="shop" placeholder="例: 〇〇食堂">
+    <h3>裏面</h3>
+    <select id="back"><option value="same">表と同じ内容</option><option value="diff">別の内容</option></select>
+    <div class="sub2" id="backBox" hidden>
+      <label>見出し</label><input type="text" id="hd2" placeholder="例: ドリンク">
+      <label>商品名・メイン文</label><textarea id="mn2">自家製レモネード</textarea>
+      <div class="row"><div><label>価格</label><input type="text" id="pr2" placeholder="例: 550"></div><div><label>一言</label><input type="text" id="one2" placeholder="例: ホットもあります"></div></div>
+    </div>
+    <h3>レイアウト</h3>
+    <div class="row">
+      <div><label>サイズ</label><select id="size"><option value="L">大（A4 で 1 台）</option><option value="S">小（A4 で 2 台）</option></select></div>
+      <div><label>枚数（A4）</label><input type="number" id="npages" min="1" max="20" value="1"></div>
+    </div>
+    <div class="row"><div><label>色</label><div class="sw" id="sw"></div></div><div><label>下地</label><select id="bg2"><option value="#ffffff">白</option><option value="#fff6e5">クリーム</option><option value="#f6f1e7">生成り</option><option value="#eef3f8">淡いブルー</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="bar" checked> 見出しを色帯にする</label>
+    <label class="chk"><input type="checkbox" id="cut" checked> 折り線・切り取り線を印刷する</label>
+    <label class="chk"><input type="checkbox" id="qr"> QR・ロゴの枠を入れる（右下 24mm）</label>
+    <input type="file" id="img" accept="image/*" style="font-size:11px;margin-top:4px"><button class="btn" id="imgClear" style="margin-top:4px;padding:5px">画像を外す</button>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="png">表面を PNG（1080×760）</button>
+    <div class="note">印刷したら中央の折り線で山折りにし、上下の端を合わせてテープで留めると三角に立ちます。少し厚めの紙（マット紙・ケント紙）がおすすめ。入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（1 枚・透かし）
+const COLORS=['#c8412b','#1f5a3a','#c9a227','#0b1f3a','#f08a24','#333333'];
+const $=id=>document.getElementById(id);
+const KEY='table-tent-v1';
+let IMG=null;
+let S=load()||{preset:'本日のおすすめ',custom:'',mn:$('mn').value,pr:'1480',tax:'込',one:$('one').value,shop:'',back:'same',hd2:'',mn2:$('mn2').value,pr2:'',one2:'',size:'L',pages:1,color:COLORS[0],bg2:'#ffffff',bar:true,cut:true,qr:false};
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function hd(){return S.preset==='__custom'?(S.custom||'ご案内'):S.preset;}
+function price(v,tax){v=String(v||'').trim();if(!v)return '';const n=v.replace(/[,，¥￥円]/g,'');if(/^\d+$/.test(n))return '¥'+Number(n).toLocaleString('ja-JP')+(tax?`<small>（税${tax}）</small>`:'');return esc(v);}
+function sides(){const f={hd:hd(),mn:S.mn,pr:price(S.pr,S.tax),one:S.one};if(S.back!=='diff')return [f,f];return [f,{hd:S.hd2||hd(),mn:S.mn2,pr:price(S.pr2,S.tax),one:S.one2}];}
+function buildSide(){
+  $('preset').value=S.preset;$('custom').value=S.custom;$('custom').hidden=S.preset!=='__custom';$('mn').value=S.mn;$('pr').value=S.pr;$('tax').value=S.tax;$('one').value=S.one;$('shop').value=S.shop;$('back').value=S.back;$('backBox').hidden=S.back!=='diff';$('hd2').value=S.hd2;$('mn2').value=S.mn2;$('pr2').value=S.pr2;$('one2').value=S.one2;$('size').value=S.size;$('npages').value=S.pages;$('bg2').value=S.bg2;$('bar').checked=S.bar;$('cut').checked=S.cut;$('qr').checked=S.qr;
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});
+}
+$('preset').onchange=()=>{S.preset=$('preset').value;$('custom').hidden=S.preset!=='__custom';render();};
+for(const k of ['custom','mn','pr','one','shop','hd2','mn2','pr2','one2']){$(k).oninput=()=>{S[k]=$(k).value;render();};}
+for(const k of ['tax','size','bg2']){$(k).onchange=()=>{S[k]=$(k).value;render();};}
+$('back').onchange=()=>{S.back=$('back').value;$('backBox').hidden=S.back!=='diff';render();};
+$('npages').oninput=()=>{S.pages=+$('npages').value;render();};$('npages').onchange=$('npages').oninput;
+for(const k of ['bar','cut','qr'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+$('img').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{IMG=r.result;S.qr=true;render();buildSide();};r.readAsDataURL(f);};
+$('imgClear').onclick=()=>{IMG=null;$('img').value='';render();};
+function panel(d,flip,extra){const L=[...(d.mn||'')].length;const cls=L>16?'mn vlong':L>9?'mn long':'mn';
+  const img=S.qr?(IMG?`<img class="img" src="${IMG}" alt="">`:'<div class="img ph">QR / ロゴ</div>'):'';
+  return `<div class="pn${flip?' flip':''}${S.bar?'':' nobar'}${extra||''}"><div class="hd">${esc(d.hd)}</div><div class="${cls}">${esc(d.mn)}</div>${d.pr?`<div class="pr">${d.pr}</div>`:''}${d.one?`<div class="one">${esc(d.one)}</div>`:''}${S.shop?`<div class="ft">${esc(S.shop)}</div>`:''}${img}${flip?'<div class="fold"><i>山折り</i></div>':''}${DEMO?'<div class="wm">DEMO</div>':''}</div>`;}
+function render(){
+  save();let pages=Math.max(1,Math.min(20,S.pages||1));if(DEMO)pages=1;const [f,b]=sides();let html='';
+  for(let p=0;p<pages;p++){html+=`<div class="page ${S.size}${S.cut?'':' nocut'}" style="--c:${S.color};--bg2:${S.bg2}">`;
+    if(S.size==='L'){html+=panel(b,true)+panel(f,false);}
+    else{html+=panel(b,true,' left')+panel(b,true)+panel(f,false,' left')+panel(f,false);}
+    html+='</div>';}
+  $('pages').innerHTML=html;
+}
+function drawOne(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';const d=sides()[0];
+  x.fillStyle=S.bg2;x.fillRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+  x.font=`900 ${H*0.06}px ${F}`;const hw=x.measureText(d.hd).width+H*0.08;if(S.bar){x.fillStyle=S.color;x.fillRect(W/2-hw/2,H*0.08,hw,H*0.09);x.fillStyle='#fff';}else{x.fillStyle=S.color;x.fillRect(W/2-hw/2,H*0.165,hw,H*0.008);}x.fillText(d.hd,W/2,H*0.125);
+  const lines=(d.mn||'').split('\n').slice(0,2);let fs=H*0.17;x.font=`900 ${fs}px ${F}`;while(lines.some(l=>x.measureText(l).width>W*0.86)&&fs>H*0.07){fs*=0.93;x.font=`900 ${fs}px ${F}`;}
+  x.fillStyle='#1b1b1b';let y=H*0.24+fs*0.6;lines.forEach(l=>{x.fillText(l,W/2,y);y+=fs*1.15;});
+  const pr=String(d.pr||'').replace(/<small>.*<\/small>/,'');const tax=(d.pr||'').match(/<small>(.*?)<\/small>/);
+  if(pr){x.fillStyle=S.color;x.font=`900 ${H*0.2}px ${F}`;x.textBaseline='alphabetic';const pw=x.measureText(pr).width;const tw=tax?(x.font=`700 ${H*0.07}px ${F}`,x.measureText(tax[1]).width):0;const sx=W/2-(pw+tw)/2;x.font=`900 ${H*0.2}px ${F}`;x.textAlign='left';x.fillText(pr,sx,y+H*0.1);if(tax){x.font=`700 ${H*0.07}px ${F}`;x.fillText(tax[1],sx+pw,y+H*0.1);}x.textAlign='center';x.textBaseline='middle';y+=H*0.17;}
+  if(d.one){x.fillStyle='#444';x.font=`500 ${H*0.055}px ${F}`;(d.one||'').split('\n').slice(0,2).forEach(l=>{x.fillText(l,W/2,y+H*0.04);y+=H*0.075;});}
+  if(S.shop){x.fillStyle=S.color;x.font=`700 ${H*0.045}px ${F}`;x.fillText(S.shop,W/2,H*0.95);}
+  if(DEMO){x.fillStyle='rgba(0,0,0,.2)';x.font=`900 ${H*0.3}px ${F}`;x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>drawOne(1080,760).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='table_tent.png';a.click();toast('PNG を保存');},'image/png');
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>
