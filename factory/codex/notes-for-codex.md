@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-16 向け（水）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **farmstand-vol1**（農業 Vol.2 直売所・産直、Release 12/21）。prefix は **`fst-`**（`fs-` は別パックで使用済みなので使わない。`fst-` は未使用を確認済み）
+- brief は calendar.json の farmstand-vol1 を読む。赤 #d7263d は特価のみ。実在の直売所名・品種ブランド名は不可（品種は「〇〇」）。価格は「一例」
+- PACKS は `'funeral-vol2'` の行の直後に `'farmstand-vol1': { name: '農業 Vol.2 直売所・産直 テロップ集', short: '直売所', price: 1980 }` を追加
+- フォント: Zen Maru Gothic 700/900・Noto Sans JP 700・M PLUS 1p 900・Yusei Magic 400（FONTS にあり・1 つだけ）
+- 水曜なのでアプリ 1 本（#25）: apps/calendar-card/（月間カレンダー付きカード: 年月を選ぶと月間カレンダーを自動生成、定休日・イベント日に色、店名・一言・営業時間、A4 1 枚 or ハガキ 2 面、PNG）を優先。listing.md・README.txt・apps/index.html のカード（`<a class="card" href="table-tent/">` の前に挿入）・roadmap #25 の行。Playwright で console エラーなし・はみ出しなし・閏年と月初の曜日を確認
+- calendar.json は 2027/3/10 以降を 2 本追加（候補: swim-vol1 は kidsport-vol1 とスイミングで被るので「水泳教室 大人向け」以外は避ける、bento-vol2 は bento-vol1 が未実装なので不可。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-15 向け（火）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **funeral-vol2**（葬儀 Vol.2 家族葬プラン・事前相談、Release 12/20）。prefix は `fn2-`（`fn-` は funeral-vol1 で使用済み、`fn2-` は未使用を確認済み）
 - brief は calendar.json の funeral-vol2 を読む。**赤は使わない**（注意帯も藍）。価格は「一例・税込」、実在の葬儀社名・式場名は不可。トーンは落ち着いた明朝中心、burst スタンプは使わない
