@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月間カレンダー付きカード メーカー｜営業日カレンダーを A4・ハガキで</title>
+<meta name="description" content="年月を選ぶだけで月間カレンダーを自動生成。定休日・臨時休業・イベント日に色と一言、店名・営業時間・お知らせを入れて、A4 1 枚またはハガキ 4 面で印刷。色 6 種、下地 4 種、翌月も同時に、1080×1080 PNG 書き出し。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#3987e5,#3fb950);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],input[type=number],input[type=month],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;margin:4px 10px 4px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+/* ---- A4 ---- */
+.page{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#1b1b1b;display:grid;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;position:relative}
+.page.A{grid-template-columns:1fr;padding:12mm 14mm}
+.page.P{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding:0.5mm 5mm}
+.cd{position:relative;overflow:hidden;background:var(--bg2);display:flex;flex-direction:column;padding:6mm 7mm}
+.A .cd{padding:8mm 9mm}
+.P .cd{border:0.3mm dashed #bbb}.nocut .cd{border-color:transparent}
+.cd .shop{font-weight:900;color:var(--c);letter-spacing:.08em;font-size:9pt}
+.A .cd .shop{font-size:16pt}
+.cd .ym{font-weight:900;line-height:1;margin-top:1mm;font-size:22pt;color:#1b1b1b}
+.A .cd .ym{font-size:44pt;margin-top:2mm}
+.cd .ym small{font-size:45%;font-weight:700;margin-left:2mm;color:#666}
+.cd .msg{color:#444;font-size:6.5pt;line-height:1.5;margin-top:1.5mm;white-space:pre-wrap}
+.A .cd .msg{font-size:11pt;margin-top:3mm}
+.cd table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2.5mm;flex:1}
+.A .cd table{margin-top:6mm}
+.cd th{font-size:5.5pt;color:#777;font-weight:700;padding:0.6mm 0;border-bottom:0.3mm solid var(--c)}
+.A .cd th{font-size:10pt;padding:1.5mm 0}
+.cd th.su,.cd td.su .n{color:#c8412b}.cd th.sa,.cd td.sa .n{color:#2b6cb0}
+.cd td{vertical-align:top;height:7mm;border-bottom:0.2mm solid #e4e4e4;padding:0.6mm 0.8mm;position:relative}
+.A .cd td{height:19mm;padding:1.5mm 2mm}
+.cd td .n{font-weight:700;font-size:7pt;line-height:1}
+.A .cd td .n{font-size:14pt}
+.cd td.off{background:var(--off)}.cd td.off .n{color:#c8412b}
+.cd td.ev .n{color:var(--c)}
+.cd td .ev{display:block;font-size:4.2pt;line-height:1.15;color:var(--c);font-weight:700;margin-top:0.4mm;word-break:break-all}
+.A .cd td .ev{font-size:8pt;margin-top:1mm}
+.cd td .dot{position:absolute;right:0.8mm;top:0.8mm;width:1.4mm;height:1.4mm;border-radius:50%;background:var(--c)}
+.A .cd td .dot{right:2mm;top:2mm;width:3mm;height:3mm}
+.cd .lg{display:flex;gap:4mm;font-size:5.5pt;color:#555;margin-top:2mm;align-items:center}
+.A .cd .lg{font-size:9pt;margin-top:5mm}
+.cd .lg i{display:inline-block;width:3mm;height:3mm;vertical-align:middle;margin-right:1mm;border-radius:0.5mm}
+.cd .ft{margin-top:1.5mm;font-size:6pt;color:#444;line-height:1.4;white-space:pre-wrap}
+.A .cd .ft{font-size:10pt;margin-top:4mm}
+.cd .wm{position:absolute;right:2mm;bottom:1mm;font-size:6pt;color:#bbb}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">▦</span><span>月間カレンダー付きカード メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">営業日カレンダーを A4・ハガキで</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 1 枚まで・透かしあり</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>月</h3>
+    <div class="row"><div><label>年月</label><input type="month" id="ym"></div><div><label>週の始まり</label><select id="wk"><option value="0">日曜</option><option value="1">月曜</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="next"> 翌月も続けて作る（2 枚目）</label>
+    <h3>休み・イベント</h3>
+    <label>定休日（曜日）</label>
+    <div id="dow"></div>
+    <label>臨時休業・祝日など（日付をカンマ区切り。翌月は「+」を付ける 例: 3, 15, +2）</label>
+    <input type="text" id="off" placeholder="例: 31, +1, +2, +3">
+    <label>イベント・予定（1 行 1 件「日付 内容」。翌月は「+」 例: +10 餅つき）</label>
+    <textarea id="ev">15 ポイント 2 倍デー
+24 クリスマス特別メニュー</textarea>
+    <h3>店の情報</h3>
+    <label>店名</label><input type="text" id="shop" placeholder="例: 〇〇食堂">
+    <label>お知らせ（2 行まで・カレンダーの上）</label><textarea id="msg">今月の営業日カレンダーです。
+年末は 12/30 まで営業します。</textarea>
+    <label>営業時間・連絡先（カレンダーの下）</label><textarea id="ft">営業 11:00〜20:00（L.O. 19:30）
+TEL 000-0000-0000</textarea>
+    <h3>レイアウト</h3>
+    <div class="row">
+      <div><label>サイズ</label><select id="size"><option value="A">A4 1 枚</option><option value="P">ハガキ 4 面（A4）</option></select></div>
+      <div><label>下地</label><select id="bg2"><option value="#ffffff">白</option><option value="#fff6e5">クリーム</option><option value="#f6f1e7">生成り</option><option value="#eef3f8">淡いブルー</option></select></div>
+    </div>
+    <label>色</label><div class="sw" id="sw"></div>
+    <label class="chk"><input type="checkbox" id="cut" checked> 切り取り線（ハガキ 4 面）</label>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="png">カレンダーを PNG（1080×1080）</button>
+    <div class="note">祝日は自動では入りません。「臨時休業・祝日など」に日付を書くと赤い休みになります。入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（1 枚・透かし）
+const COLORS=['#2b6cb0','#1f5a3a','#c8412b','#c9a227','#0b1f3a','#333333'];
+const DOWS=['日','月','火','水','木','金','土'];
+const $=id=>document.getElementById(id);
+const KEY='calendar-card-v1';
+const now=new Date();const ym0=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+let S=load()||{ym:ym0,wk:'0',next:false,dow:[1],off:'',ev:$('ev').value,shop:'',msg:$('msg').value,ft:$('ft').value,size:'A',bg2:'#ffffff',color:COLORS[0],cut:true};
+if(!/^\d{4}-\d{2}$/.test(S.ym))S.ym=ym0;
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function buildSide(){
+  $('ym').value=S.ym;$('wk').value=S.wk;$('next').checked=S.next;$('off').value=S.off;$('ev').value=S.ev;$('shop').value=S.shop;$('msg').value=S.msg;$('ft').value=S.ft;$('size').value=S.size;$('bg2').value=S.bg2;$('cut').checked=S.cut;
+  const dw=$('dow');dw.innerHTML='';DOWS.forEach((d,i)=>{const l=document.createElement('label');l.className='chk';const c=document.createElement('input');c.type='checkbox';c.checked=S.dow.includes(i);c.onchange=()=>{S.dow=DOWS.map((_,j)=>j).filter(j=>j===i?c.checked:S.dow.includes(j));render();};l.appendChild(c);l.append(d);dw.appendChild(l);});
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});
+}
+for(const k of ['off','ev','shop','msg','ft']){$(k).oninput=()=>{S[k]=$(k).value;render();};}
+for(const k of ['wk','size','bg2']){$(k).onchange=()=>{S[k]=$(k).value;render();};}
+$('ym').onchange=()=>{if(/^\d{4}-\d{2}$/.test($('ym').value)){S.ym=$('ym').value;render();}};
+for(const k of ['next','cut'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+function parseMarks(){const off={0:new Set(),1:new Set()},ev={0:{},1:{}};
+  S.off.split(/[,\s、]+/).forEach(t=>{const m=t.match(/^(\+?)(\d{1,2})$/);if(m)off[m[1]?1:0].add(+m[2]);});
+  S.ev.split('\n').forEach(l=>{const m=l.trim().match(/^(\+?)(\d{1,2})\s*(.*)$/);if(m){const k=m[1]?1:0;ev[k][+m[2]]=(ev[k][+m[2]]?ev[k][+m[2]]+'・':'')+m[3];}});
+  return {off,ev};}
+function monthData(offset){const [y,m]=S.ym.split('-').map(Number);const d=new Date(y,m-1+offset,1);return {y:d.getFullYear(),m:d.getMonth()+1,first:d.getDay(),days:new Date(d.getFullYear(),d.getMonth()+1,0).getDate()};}
+function cardHTML(offset){const md=monthData(offset);const {off,ev}=parseMarks();const o=off[offset],e=ev[offset];const start=+S.wk;
+  let th='';for(let i=0;i<7;i++){const d=(start+i)%7;th+=`<th class="${d===0?'su':d===6?'sa':''}">${DOWS[d]}</th>`;}
+  let cells='',col=(md.first-start+7)%7,rows='';let row='';for(let i=0;i<col;i++)row+='<td></td>';
+  for(let day=1;day<=md.days;day++){const d=(md.first+day-1)%7;const isOff=S.dow.includes(d)||o.has(day);const cls=[d===0?'su':d===6?'sa':'',isOff?'off':'',e[day]?'ev':''].filter(Boolean).join(' ');
+    row+=`<td class="${cls}"><span class="n">${day}</span>${e[day]?`<span class="ev">${esc(e[day])}</span><span class="dot"></span>`:''}</td>`;col++;if(col===7){rows+=`<tr>${row}</tr>`;row='';col=0;}}
+  if(col){for(let i=col;i<7;i++)row+='<td></td>';rows+=`<tr>${row}</tr>`;}
+  const nrows=(rows.match(/<tr>/g)||[]).length;
+  return `<div class="cd" style="--rows:${nrows}">${S.shop?`<div class="shop">${esc(S.shop)}</div>`:''}<div class="ym">${md.y}年 ${md.m}月<small>${nrows===6?'':''}</small></div>${S.msg?`<div class="msg">${esc(S.msg)}</div>`:''}<table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table><div class="lg"><span><i style="background:var(--off)"></i>定休日・休業</span><span><i style="background:${S.color}"></i>イベント・予定</span></div>${S.ft?`<div class="ft">${esc(S.ft)}</div>`:''}${DEMO?'<div class="wm">DEMO</div>':''}</div>`;}
+function render(){save();const months=S.next&&!DEMO?[0,1]:[0];let html='';
+  for(const off of months){html+=`<div class="page ${S.size}${S.cut?'':' nocut'}" style="--c:${S.color};--bg2:${S.bg2};--off:${S.color}22">`;const per=S.size==='A'?1:4;for(let k=0;k<per;k++)html+=cardHTML(off);html+='</div>';}
+  $('pages').innerHTML=html;
+  document.querySelectorAll('.cd').forEach(cd=>{const r=+cd.style.getPropertyValue('--rows');if(r===6){cd.querySelectorAll('td').forEach(td=>td.style.height=(S.size==='A'?'15.5mm':'5.8mm'));}});}
+function drawOne(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';const md=monthData(0);const {off,ev}=parseMarks();const o=off[0],e=ev[0];const start=+S.wk;
+  x.fillStyle=S.bg2;x.fillRect(0,0,W,H);const pad=W*0.07;let y=pad;
+  if(S.shop){x.fillStyle=S.color;x.font=`900 ${W*0.035}px ${F}`;x.textBaseline='top';x.textAlign='left';x.fillText(S.shop,pad,y);y+=W*0.05;}
+  x.fillStyle='#1b1b1b';x.font=`900 ${W*0.085}px ${F}`;x.fillText(`${md.y}年 ${md.m}月`,pad,y);y+=W*0.12;
+  const cw=(W-pad*2)/7;x.font=`700 ${W*0.025}px ${F}`;x.textAlign='center';for(let i=0;i<7;i++){const d=(start+i)%7;x.fillStyle=d===0?'#c8412b':d===6?'#2b6cb0':'#777';x.fillText(DOWS[d],pad+cw*i+cw/2,y);}y+=W*0.04;x.fillStyle=S.color;x.fillRect(pad,y,W-pad*2,3);y+=W*0.015;
+  const nrows=Math.ceil(((md.first-start+7)%7+md.days)/7);const ch=Math.min(W*0.1,(H-y-pad-W*0.08)/nrows);let col=(md.first-start+7)%7;
+  for(let day=1;day<=md.days;day++){const d=(md.first+day-1)%7;const cx=pad+cw*col,cy=y;const isOff=S.dow.includes(d)||o.has(day);
+    if(isOff){x.fillStyle=S.color+'22';x.fillRect(cx,cy,cw,ch);}x.strokeStyle='#e4e4e4';x.lineWidth=1;x.strokeRect(cx,cy,cw,ch);
+    x.fillStyle=isOff?'#c8412b':e[day]?S.color:d===0?'#c8412b':d===6?'#2b6cb0':'#1b1b1b';x.font=`700 ${W*0.03}px ${F}`;x.textAlign='left';x.fillText(day,cx+cw*0.1,cy+ch*0.1);
+    if(e[day]){x.fillStyle=S.color;x.beginPath();x.arc(cx+cw*0.85,cy+ch*0.18,W*0.008,0,7);x.fill();x.font=`700 ${W*0.016}px ${F}`;x.fillText(e[day].slice(0,8),cx+cw*0.1,cy+ch*0.5);}
+    col++;if(col===7){col=0;y+=ch;}}
+  if(col)y+=ch;y+=W*0.03;
+  if(S.ft){x.fillStyle='#444';x.font=`500 ${W*0.024}px ${F}`;x.textAlign='left';S.ft.split('\n').slice(0,2).forEach(l=>{x.fillText(l,pad,y);y+=W*0.035;});}
+  if(DEMO){x.fillStyle='rgba(0,0,0,.2)';x.font=`900 ${W*0.25}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>drawOne(1080,1080).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='calendar_'+S.ym+'.png';a.click();toast('PNG を保存');},'image/png');
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>

@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-17 向け（木）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **shrine-vol1**（神社・寺 初詣・祈祷案内、Release 12/22）。prefix は **`shr-`**（未使用を確認済み。`sh-` も未使用だが短すぎるので使わない）
+- brief は calendar.json の shrine-vol1 を読む。注意帯は赤なし（藍）、朱 #c8412b は見出し・タグ用。Yuji Syuku（筆文字）は 1 つだけ。実在の神社名・寺名は「〇〇神社」「〇〇寺」。初穂料などの金額は「一例」
+- PACKS は `'farmstand-vol1'` の行の直後に `'shrine-vol1': { name: '神社・寺 初詣・祈祷案内 テロップ集', short: '神社・寺', price: 1980 }` を追加
+- フォント: Shippori Mincho B1 800・Zen Old Mincho 900・Yuji Syuku 400（1 つ）・Noto Sans JP 700・BIZ UDPGothic 700
+- 木曜なのでアプリは無し。金曜（12/18）は #26 の候補: apps/receipt-memo/（手書き用の領収書・お品書きメモ）か apps/seat-card/（席札・予約席カード）
+- calendar.json は 2027/3/12 以降を 2 本追加（空いている語: 卓球・バドミントン・木工・編み物・質屋・ギター・ドラム・登山は 3/10 で使用済み・将棋は 3/11 で使用済み。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-16 向け（水）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **farmstand-vol1**（農業 Vol.2 直売所・産直、Release 12/21）。prefix は **`fst-`**（`fs-` は別パックで使用済みなので使わない。`fst-` は未使用を確認済み）
 - brief は calendar.json の farmstand-vol1 を読む。赤 #d7263d は特価のみ。実在の直売所名・品種ブランド名は不可（品種は「〇〇」）。価格は「一例」
