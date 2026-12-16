@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-18 向け（金）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **gasstation-vol1**（ガソリンスタンド・カー用品、Release 12/23）。prefix は **`gas-`**（未使用を確認済み）
+- brief は calendar.json の gasstation-vol1 を読む。「レギュラー ¥〇〇〇／L」は数字を「〇〇〇」のままか「一例」を付ける。実在の石油ブランド名・カー用品チェーン名・タイヤブランド名は不可。「給油中はエンジン停止」の注意帯は必須
+- PACKS は `'shrine-vol1'` の行の直後に `'gasstation-vol1': { name: 'ガソリンスタンド・カー用品 テロップ集', short: 'ガソリンスタンド', price: 1980 }` を追加
+- フォント: Dela Gothic One 400（数字・英字のみ。「／L」「円」などの和文は M PLUS 1p 900）・M PLUS 1p 900・Noto Sans JP 700/900・BIZ UDPGothic 700
+- 金曜なのでアプリ 1 本（#26）: apps/seat-card/（席札・予約席カード メーカー: 名前リストを 1 行 1 名で貼り付け → 三つ折りの卓上席札を A4 に 4〜6 面、「予約席」「RESERVED」のプリセット、店名・日付、色 6 種、PNG）を優先。listing.md・README.txt・apps/index.html のカード（`<a class="card" href="calendar-card/">` の前に挿入）・roadmap #26 の行。Playwright で console エラーなし・はみ出しなし・長い名前の縮小を確認
+- calendar.json は 2027/3/14 以降を 2 本追加（空いている語: 木工・質屋・ギター・ドラム。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-17 向け（木）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **shrine-vol1**（神社・寺 初詣・祈祷案内、Release 12/22）。prefix は **`shr-`**（未使用を確認済み。`sh-` も未使用だが短すぎるので使わない）
 - brief は calendar.json の shrine-vol1 を読む。注意帯は赤なし（藍）、朱 #c8412b は見出し・タグ用。Yuji Syuku（筆文字）は 1 つだけ。実在の神社名・寺名は「〇〇神社」「〇〇寺」。初穂料などの金額は「一例」
