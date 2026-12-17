@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-19 向け（土）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **barber-vol1**（理容室・メンズサロン、Release 12/24）。prefix は **`brb-`**（`bar-` は別パックで使用済みなので使わない。`brb-` は未使用を確認済み）
+- brief は calendar.json の barber-vol1 を読む。beauty-vol1（美容室）と分けて「メンズ・理容・シェービング・短時間」。価格は「一例」。「刃物を扱うため小さなお子さまは要相談」の注意帯は必須。実在の店名・ブランド名は不可
+- PACKS は `'gasstation-vol1'` の行の直後に `'barber-vol1': { name: '理容室・メンズサロン テロップ集', short: '理容室', price: 1980 }` を追加
+- フォント: Dela Gothic One 400（数字・英字のみ。BEFORE／AFTER に使える）・Noto Sans JP 700/900・M PLUS 1p 900・Zen Kaku Gothic New 700
+- 土曜なのでアプリは無し。月曜（12/21）は #27 の候補: apps/receipt-memo/（手書き用の領収書・お品書きメモ）か apps/sign-board/（A4 の案内サイン「本日貸切」「準備中」を大きな文字で）
+- calendar.json は 2027/3/16 以降を 2 本追加（空いている語: 質屋・ギター・ドラム・貸衣装・古本・レコード・花火・プラネタリウム。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-18 向け（金）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **gasstation-vol1**（ガソリンスタンド・カー用品、Release 12/23）。prefix は **`gas-`**（未使用を確認済み）
 - brief は calendar.json の gasstation-vol1 を読む。「レギュラー ¥〇〇〇／L」は数字を「〇〇〇」のままか「一例」を付ける。実在の石油ブランド名・カー用品チェーン名・タイヤブランド名は不可。「給油中はエンジン停止」の注意帯は必須

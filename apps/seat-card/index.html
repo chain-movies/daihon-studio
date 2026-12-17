@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>席札・予約席カード メーカー｜名前を貼るだけで A4 に面付け</title>
+<meta name="description" content="名前リストを 1 行 1 名で貼り付けるだけで、二つ折りの卓上席札を A4 に 4 面（大）または 9 面（小）で面付け。敬称、肩書き、店名・日付、予約席・RESERVED などの空きカード、色 6 種、下地 4 種、折り線・切り取り線、PNG 書き出し。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#c9a227,#1f5a3a);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:110px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:6px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+/* ---- A4 ---- */
+.page{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#1b1b1b;display:grid;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;padding:15mm 15mm;gap:0;align-content:start;justify-content:center}
+.page.L{grid-template-columns:repeat(2,90mm);grid-auto-rows:110mm}
+.page.S{grid-template-columns:repeat(3,60mm);grid-auto-rows:80mm}
+.cd{display:grid;grid-template-rows:1fr 1fr;border:0.3mm dashed #bbb;background:var(--bg2);position:relative}
+.nocut .cd{border-color:transparent}
+.pn{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm 5mm}
+.S .pn{padding:2.5mm 3mm}
+.pn.flip{transform:rotate(180deg)}
+.pn.top{border-bottom:0.3mm dashed #c9c9c9}
+.nocut .pn.top{border-bottom-color:transparent}
+.pn .frame{position:absolute;inset:2.5mm;border:0.35mm solid var(--c);pointer-events:none;opacity:.75}
+.S .pn .frame{inset:1.8mm;border-width:0.3mm}
+.pn .nm{font-weight:900;color:#1b1b1b;line-height:1.15;letter-spacing:.06em;font-size:22pt;white-space:nowrap}
+.S .pn .nm{font-size:14pt}
+.pn .nm.long{font-size:16pt}.S .pn .nm.long{font-size:10.5pt}
+.pn .nm.vlong{font-size:12pt;white-space:normal}.S .pn .nm.vlong{font-size:8pt;white-space:normal}
+.pn .nm.blank{color:var(--c);letter-spacing:.14em}
+.pn .hon{font-size:55%;font-weight:700;margin-left:1mm;letter-spacing:.02em}
+.pn .ttl{color:var(--c);font-size:8pt;font-weight:700;letter-spacing:.1em;margin-bottom:1.5mm}
+.S .pn .ttl{font-size:6pt;margin-bottom:0.8mm}
+.pn .ft{position:absolute;left:0;right:0;bottom:2.5mm;font-size:6.5pt;color:#777;letter-spacing:.08em}
+.S .pn .ft{font-size:5pt;bottom:1.5mm}
+.pn .wm{position:absolute;right:2mm;top:1.5mm;font-size:6pt;color:#bbb}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">▭</span><span>席札・予約席カード メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">名前を貼るだけで A4 に面付け</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 1 枚まで・透かしあり</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>名前</h3>
+    <label>名前リスト（1 行 1 名。肩書きは「名前｜肩書き」。空行は空きカード）</label>
+    <textarea id="names">山田 太郎｜〇〇株式会社
+佐藤 花子
+鈴木 一郎｜ご来賓
+高橋 美咲</textarea>
+    <div class="row"><div><label>敬称</label><select id="hon"><option value="様">様</option><option value="さん">さん</option><option value="">なし</option></select></div><div><label>空きカードの文言</label><select id="blank"><option>予約席</option><option>RESERVED</option><option>貸切</option><option>関係者席</option><option value="">（空白）</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="fill" checked> 最後のページの余りを空きカードで埋める</label>
+    <label>追加の空きカード（枚数）</label><input type="number" id="extra" min="0" max="60" value="0">
+    <h3>店・会の情報（カードの下に小さく）</h3>
+    <input type="text" id="shop" placeholder="例: 〇〇食堂・12/24 忘年会">
+    <h3>レイアウト</h3>
+    <div class="row">
+      <div><label>サイズ</label><select id="size"><option value="L">大（A4 で 4 面・幅 9cm）</option><option value="S">小（A4 で 9 面・幅 6cm）</option></select></div>
+      <div><label>下地</label><select id="bg2"><option value="#ffffff">白</option><option value="#fff6e5">クリーム</option><option value="#f6f1e7">生成り</option><option value="#e8dcc5">クラフト</option></select></div>
+    </div>
+    <label>色（枠線・肩書き・空きカード）</label><div class="sw" id="sw"></div>
+    <label class="chk"><input type="checkbox" id="frame" checked> 細い枠線を入れる</label>
+    <label class="chk"><input type="checkbox" id="cut" checked> 折り線・切り取り線を印刷する</label>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="png">1 枚目を PNG（1080×660）</button>
+    <div class="note">印刷したら切り取り線で切り、中央の折り線で山折りにすると二つ折りの席札になります（上半分は折ったとき正しく読めるよう逆さまに表示されます）。少し厚めの紙がおすすめ。入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（1 枚・透かし）
+const COLORS=['#c9a227','#1f5a3a','#0b1f3a','#c8412b','#7a5c9e','#333333'];
+const $=id=>document.getElementById(id);
+const KEY='seat-card-v1';
+let S=load()||{names:$('names').value,hon:'様',blank:'予約席',fill:true,extra:0,shop:'',size:'L',bg2:'#ffffff',color:COLORS[0],frame:true,cut:true};
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function buildSide(){
+  $('names').value=S.names;$('hon').value=S.hon;$('blank').value=S.blank;$('fill').checked=S.fill;$('extra').value=S.extra;$('shop').value=S.shop;$('size').value=S.size;$('bg2').value=S.bg2;$('frame').checked=S.frame;$('cut').checked=S.cut;
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});
+}
+for(const k of ['names','shop']){$(k).oninput=()=>{S[k]=$(k).value;render();};}
+for(const k of ['hon','blank','size','bg2']){$(k).onchange=()=>{S[k]=$(k).value;render();};}
+$('extra').oninput=()=>{S.extra=Math.max(0,Math.min(60,+$('extra').value||0));render();};$('extra').onchange=$('extra').oninput;
+for(const k of ['fill','frame','cut'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+function entries(){const list=S.names.split('\n').map(l=>{const t=l.trim();if(!t)return {blank:true};const [n,...r]=t.split(/[｜|]/);return {name:n.trim(),title:r.join('｜').trim()};});
+  while(list.length&&list[list.length-1].blank)list.pop();
+  for(let i=0;i<S.extra;i++)list.push({blank:true});
+  const per=S.size==='L'?4:9;if(S.fill&&list.length%per)for(let i=list.length%per;i<per;i++)list.push({blank:true});
+  return list.length?list:[{blank:true}];}
+function panel(e,flip){let body;
+  if(e.blank){body=`<div class="nm blank">${esc(S.blank)||'&nbsp;'}</div>`;}
+  else{const L=[...e.name].length;const cls=L>12?'nm vlong':L>7?'nm long':'nm';body=`${e.title?`<div class="ttl">${esc(e.title)}</div>`:''}<div class="${cls}">${esc(e.name)}${S.hon?`<span class="hon">${esc(S.hon)}</span>`:''}</div>`;}
+  return `<div class="pn${flip?' flip top':''}">${S.frame?'<div class="frame"></div>':''}${body}${S.shop?`<div class="ft">${esc(S.shop)}</div>`:''}${DEMO?'<div class="wm">DEMO</div>':''}</div>`;}
+function render(){save();const list=entries();const per=S.size==='L'?4:9;let pages=Math.ceil(list.length/per);if(DEMO)pages=1;let html='';
+  for(let p=0;p<pages;p++){html+=`<div class="page ${S.size}${S.cut?'':' nocut'}" style="--c:${S.color};--bg2:${S.bg2}">`;
+    for(let k=0;k<per;k++){const e=list[p*per+k];if(!e)break;html+=`<div class="cd">${panel(e,true)}${panel(e,false)}</div>`;}
+    html+='</div>';}
+  $('pages').innerHTML=html;
+  document.querySelectorAll('.pn .nm:not(.vlong)').forEach(n=>{const p=n.parentElement;if(n.scrollWidth>p.clientWidth-8){n.style.fontSize=(parseFloat(getComputedStyle(n).fontSize)*(p.clientWidth-8)/n.scrollWidth)+'px';}});}
+function drawOne(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';const e=entries()[0];
+  x.fillStyle=S.bg2;x.fillRect(0,0,W,H);if(S.frame){x.strokeStyle=S.color;x.globalAlpha=0.75;x.lineWidth=W*0.004;x.strokeRect(W*0.03,H*0.05,W*0.94,H*0.9);x.globalAlpha=1;}
+  x.textAlign='center';x.textBaseline='middle';
+  if(e.blank){x.fillStyle=S.color;x.font=`900 ${H*0.2}px ${F}`;x.fillText(S.blank||'',W/2,H/2);}
+  else{if(e.title){x.fillStyle=S.color;x.font=`700 ${H*0.07}px ${F}`;x.fillText(e.title,W/2,H*0.3);}
+    const t=e.name+(S.hon?' '+S.hon:'');let fs=H*0.22;x.font=`900 ${fs}px ${F}`;while(x.measureText(t).width>W*0.84&&fs>H*0.08){fs*=0.93;x.font=`900 ${fs}px ${F}`;}x.fillStyle='#1b1b1b';x.fillText(t,W/2,e.title?H*0.54:H*0.5);}
+  if(S.shop){x.fillStyle='#777';x.font=`500 ${H*0.05}px ${F}`;x.fillText(S.shop,W/2,H*0.9);}
+  if(DEMO){x.fillStyle='rgba(0,0,0,.2)';x.font=`900 ${H*0.3}px ${F}`;x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>drawOne(1080,660).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='seat_card.png';a.click();toast('PNG を保存');},'image/png');
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>
