@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-20 向け（日）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **daycare-vol1**（介護施設・デイサービス、Release 12/25）。prefix は **`dc-`**（未使用を確認済み。`dy-` は別パックで使用済みなので使わない）
+- brief は calendar.json の daycare-vol1 を読む。利用者・ご家族向けの案内。効果の断定は不可（「個人差があります」「体調により変更」）。注意帯は赤なし。文字は大きめ（BIZ UDPGothic 700）。利用料は「介護度により異なります・一例」。実在の施設名・事業者名は不可。nursing-vol1 は未実装なので採用の内容と被らないよう意識だけ
+- PACKS は `'barber-vol1'` の行の直後に `'daycare-vol1': { name: '介護施設・デイサービス テロップ集', short: 'デイサービス', price: 1980 }` を追加
+- フォント: BIZ UDPGothic 700・Zen Maru Gothic 700/900・Noto Sans JP 700
+- 日曜なのでアプリは無し。月曜（12/21）は #27 の候補: apps/sign-board/（A4 案内サイン「本日貸切」「準備中」「営業中」を大きな文字で・両面）か apps/receipt-memo/
+- calendar.json は 2027/3/18 以降を 2 本追加（空いている語: 古本・レコード・貸衣装・花火・プラネタリウム・補聴器・帽子・鞄。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-19 向け（土）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **barber-vol1**（理容室・メンズサロン、Release 12/24）。prefix は **`brb-`**（`bar-` は別パックで使用済みなので使わない。`brb-` は未使用を確認済み）
 - brief は calendar.json の barber-vol1 を読む。beauty-vol1（美容室）と分けて「メンズ・理容・シェービング・短時間」。価格は「一例」。「刃物を扱うため小さなお子さまは要相談」の注意帯は必須。実在の店名・ブランド名は不可
