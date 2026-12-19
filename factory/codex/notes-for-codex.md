@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-21 向け（月）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **supermarket-vol1**（スーパー・食品スーパー、Release 12/26）。prefix は **`spm-`**（`sm-`・`sp-` は別パックで使用済みなので使わない。`spm-` は未使用を確認済み）
+- brief は calendar.json の supermarket-vol1 を読む。赤 #d7263d は特売のみ。drugstore-vol1（日用品）・farmstand-vol1（直売所）と被らないよう「毎日の特売・鮮度・レシピ」に寄せる。実在のチェーン名・商品ブランド名は不可。価格は「一例」
+- PACKS は `'daycare-vol1'` の行の直後に `'supermarket-vol1': { name: 'スーパー・食品スーパー テロップ集', short: 'スーパー', price: 1980 }` を追加
+- フォント: Dela Gothic One 400（数字・英字のみ）・M PLUS 1p 900・Noto Sans JP 700/900・Zen Maru Gothic 700
+- 月曜なのでアプリ 1 本（#27）: apps/sign-board/（A4 案内サイン メーカー: 「本日貸切」「準備中」「営業中」「満席」「年末年始のお知らせ」などのプリセット＋自由入力を A4 1 枚に大きな文字で、縦／横、両面（表裏別文言）、矢印・時計の記号、店名・日時、色 6 種、PNG）を優先。listing.md・README.txt・apps/index.html のカード（`<a class="card" href="seat-card/">` の前に挿入）・roadmap #27 の行。Playwright で console エラーなし・はみ出しなし・長文の自動縮小を確認
+- calendar.json は 2027/3/20 以降を 2 本追加（空いている語: 貸衣装・花火・プラネタリウム・帽子・鞄・傘・表具・額縁・印鑑。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-20 向け（日）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **daycare-vol1**（介護施設・デイサービス、Release 12/25）。prefix は **`dc-`**（未使用を確認済み。`dy-` は別パックで使用済みなので使わない）
 - brief は calendar.json の daycare-vol1 を読む。利用者・ご家族向けの案内。効果の断定は不可（「個人差があります」「体調により変更」）。注意帯は赤なし。文字は大きめ（BIZ UDPGothic 700）。利用料は「介護度により異なります・一例」。実在の施設名・事業者名は不可。nursing-vol1 は未実装なので採用の内容と被らないよう意識だけ
