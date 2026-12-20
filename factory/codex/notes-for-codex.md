@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-22 向け（火）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **tourism-vol2**（観光 Vol.2 インバウンド・多言語案内、Release 12/27）。prefix は **`tr2-`**（`tr-`・`to-` は別パックで使用済み。`tr2-` は未使用を確認済み）
+- brief は calendar.json の tourism-vol2 を読む。英語は短く中学英語、日本語を sub に小さく併記（または逆）。「Emergency 119」だけ赤。Dela Gothic One は数字・英字のみなので英語見出しに使ってよい（和文は Noto Sans JP）。実在の地名・施設名は「〇〇」
+- PACKS は `'supermarket-vol1'` の行の直後に `'tourism-vol2': { name: '観光 Vol.2 インバウンド・多言語案内 テロップ集', short: '観光 vol.2', price: 1980 }` を追加
+- フォント: Zen Old Mincho 900・Noto Sans JP 700/900・M PLUS 1p 900・BIZ UDPGothic 700・Dela Gothic One（英字見出し）
+- 火曜なのでアプリは無し。水曜（12/23）は #28 の候補: apps/receipt-memo/（手書き用の領収書・お品書きメモ）か apps/ticket-stub/（整理券・引換券 メーカー: 通し番号つきの半券を A4 に面付け）
+- calendar.json は 2027/3/22 以降を 2 本追加（空いている語: 貸衣装・花火・帽子・鞄・傘・表具・額縁・印鑑・合唱。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回。Dela Gothic One の和文チェック（kana regex）も忘れずに
+
 ## 2026-12-21 向け（月）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **supermarket-vol1**（スーパー・食品スーパー、Release 12/26）。prefix は **`spm-`**（`sm-`・`sp-` は別パックで使用済みなので使わない。`spm-` は未使用を確認済み）
 - brief は calendar.json の supermarket-vol1 を読む。赤 #d7263d は特売のみ。drugstore-vol1（日用品）・farmstand-vol1（直売所）と被らないよう「毎日の特売・鮮度・レシピ」に寄せる。実在のチェーン名・商品ブランド名は不可。価格は「一例」

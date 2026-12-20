@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-funeral-vol2-2026-12-20
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= funeral-vol2_2026-12-20.zip
