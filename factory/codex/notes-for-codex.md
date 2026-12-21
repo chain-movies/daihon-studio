@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-23 向け（水）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **lash-vol1**（まつげ・眉サロン、Release 12/28）。prefix は **`lsh-`**（未使用を確認済み）
+- brief は calendar.json の lash-vol1 を読む。nail／beauty と分けて「目元・眉」。効果の断定は不可、「施術後 24 時間は濡らさない」「アレルギー（パッチテスト）」の注意帯はやわらかい色で必須。価格は「一例」。Kaisei Decol 700 は 1 つだけ
+- PACKS は `'tourism-vol2'` の行の直後に `'lash-vol1': { name: 'まつげ・眉サロン テロップ集', short: 'まつげ・眉', price: 1980 }` を追加
+- フォント: Zen Maru Gothic 700/900・Shippori Mincho B1 800・Noto Sans JP 700・Kaisei Decol 700（1 つ）・M PLUS 1p 900（数字）
+- 水曜なのでアプリ 1 本（#28）: apps/ticket-stub/（整理券・引換券 メーカー: 通し番号つきの半券を A4 に面付け、開始番号・枚数・イベント名・日時・注意書き、ミシン目風の切り取り線、PNG）を優先。listing.md・README.txt・apps/index.html のカード（`<a class="card" href="sign-board/">` の前に挿入）・roadmap #28 の行。Playwright で console エラーなし・番号の連番・はみ出しなしを確認
+- calendar.json は 2027/3/24 以降を 2 本追加（空いている語: 貸衣装・花火・帽子・鞄・傘・印鑑・合唱・金魚・爬虫類・昆虫・鳥。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-22 向け（火）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **tourism-vol2**（観光 Vol.2 インバウンド・多言語案内、Release 12/27）。prefix は **`tr2-`**（`tr-`・`to-` は別パックで使用済み。`tr2-` は未使用を確認済み）
 - brief は calendar.json の tourism-vol2 を読む。英語は短く中学英語、日本語を sub に小さく併記（または逆）。「Emergency 119」だけ赤。Dela Gothic One は数字・英字のみなので英語見出しに使ってよい（和文は Noto Sans JP）。実在の地名・施設名は「〇〇」
