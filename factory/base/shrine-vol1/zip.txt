@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-shrine-vol1-2026-12-22
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= shrine-vol1_2026-12-22.zip

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整理券・引換券 メーカー｜通し番号つきで A4 に面付け</title>
+<meta name="description" content="イベント名・日時・開始番号・枚数を入れるだけで、通し番号つきの整理券・引換券・入場券を A4 に 10 面で面付け。半券つき（引換券）か 1 片（整理券）、番号の桁数と接頭辞、注意書き、店名、色 6 種、下地 4 種、ミシン目風の切り取り線、PNG 書き出し。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#f08a24,#c8412b);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:6px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+/* ---- A4 ---- */
+.page{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#1b1b1b;display:grid;grid-template-columns:90mm 90mm;grid-auto-rows:50mm;gap:3mm 6mm;padding:16mm 12mm;align-content:start;justify-content:center;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif}
+.tk{display:grid;grid-template-columns:1fr 30mm;border:0.3mm dashed #bbb;background:var(--bg2);position:relative;overflow:hidden}
+.tk.one{grid-template-columns:1fr}
+.nocut .tk{border-color:transparent}
+.tk .mn{position:relative;padding:3.5mm 4mm;display:flex;flex-direction:column;overflow:hidden}
+.tk .mn .bar{position:absolute;left:0;top:0;bottom:0;width:2.2mm;background:var(--c)}
+.tk .ev{font-weight:900;font-size:10.5pt;line-height:1.2;color:var(--c);letter-spacing:.04em;padding-left:2mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .kind{font-size:6pt;color:#777;letter-spacing:.14em;padding-left:2mm;margin-top:0.5mm}
+.tk .num{font-weight:900;font-size:26pt;line-height:1;color:#1b1b1b;padding-left:2mm;margin-top:2mm;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.tk .num small{font-size:45%;color:var(--c);margin-right:1mm}
+.tk .dt{font-size:7pt;color:#333;font-weight:700;padding-left:2mm;margin-top:auto}
+.tk .nt{font-size:5.5pt;color:#666;line-height:1.3;padding-left:2mm;white-space:pre-wrap}
+.tk .ft{font-size:5.5pt;color:var(--c);font-weight:700;letter-spacing:.1em;padding-left:2mm;margin-top:0.5mm}
+.tk .sb{border-left:0.3mm dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm;position:relative}
+.nocut .tk .sb{border-left-color:transparent}
+.tk .sb .lb{font-size:5.5pt;color:#777;letter-spacing:.14em}
+.tk .sb .n2{font-weight:900;font-size:18pt;color:var(--c);line-height:1;margin:1.5mm 0}
+.tk .sb .e2{font-size:5.5pt;color:#555;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk .sb .d2{font-size:5pt;color:#777;margin-top:1mm}
+.tk .wm{position:absolute;right:1.5mm;bottom:1mm;font-size:5.5pt;color:#bbb}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">🎟</span><span>整理券・引換券 メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">通し番号つきで A4 に 10 面</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 1 枚まで・透かしあり</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>内容</h3>
+    <label>種類</label>
+    <select id="kind"><option value="引換券">引換券（半券つき）</option><option value="整理券">整理券（1 片）</option><option value="入場券">入場券（半券つき）</option><option value="駐車券">駐車券（1 片）</option><option value="__custom">自由入力…</option></select>
+    <input type="text" id="kindCustom" placeholder="例: お楽しみ抽選券" style="margin-top:6px" hidden>
+    <label class="chk"><input type="checkbox" id="stub" checked> 半券をつける（右側 3cm・ミシン目風）</label>
+    <label>イベント名・商品名</label><input type="text" id="ev" value="クリスマス限定ケーキ 引換券">
+    <label>日時・場所</label><input type="text" id="dt" value="12/24（木）15:00〜19:00・店頭">
+    <label>注意書き（2 行まで）</label><textarea id="nt">お一人様 1 枚・当日限り有効
+紛失時の再発行はできません</textarea>
+    <label>店名・主催</label><input type="text" id="shop" placeholder="例: 〇〇洋菓子店">
+    <h3>番号</h3>
+    <div class="row">
+      <div><label>接頭辞</label><input type="text" id="pre" placeholder="例: A-"></div>
+      <div><label>開始番号</label><input type="number" id="start" min="0" max="99999" value="1"></div>
+    </div>
+    <div class="row">
+      <div><label>桁数（0 埋め）</label><select id="pad"><option value="2">2 桁</option><option value="3" selected>3 桁</option><option value="4">4 桁</option></select></div>
+      <div><label>枚数</label><input type="number" id="count" min="1" max="500" value="30"></div>
+    </div>
+    <h3>レイアウト</h3>
+    <div class="row"><div><label>色</label><div class="sw" id="sw"></div></div><div><label>下地</label><select id="bg2"><option value="#ffffff">白</option><option value="#fff6e5">クリーム</option><option value="#fff3b0">黄</option><option value="#eef3f8">淡いブルー</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="cut" checked> 切り取り線（点線）を印刷する</label>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="png">1 枚目を PNG（1080×600）</button>
+    <div class="note">A4 1 枚に 10 枚（2 列 × 5 段）。番号は開始番号から順に振られます。半券は右側を点線で切り離し、本券と同じ番号が入ります。入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（1 枚・透かし）
+const COLORS=['#c8412b','#1d3557','#1f5a3a','#f08a24','#7a5c9e','#333333'];
+const $=id=>document.getElementById(id);
+const KEY='ticket-stub-v1';
+let S=load()||{kind:'引換券',kindCustom:'',stub:true,ev:$('ev').value,dt:$('dt').value,nt:$('nt').value,shop:'',pre:'',start:1,pad:'3',count:30,bg2:'#ffffff',color:COLORS[0],cut:true};
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function kind(){return S.kind==='__custom'?(S.kindCustom||'引換券'):S.kind;}
+function numStr(i){return esc(S.pre)+String(S.start+i).padStart(+S.pad,'0');}
+function buildSide(){
+  $('kind').value=S.kind;$('kindCustom').value=S.kindCustom;$('kindCustom').hidden=S.kind!=='__custom';$('stub').checked=S.stub;$('ev').value=S.ev;$('dt').value=S.dt;$('nt').value=S.nt;$('shop').value=S.shop;$('pre').value=S.pre;$('start').value=S.start;$('pad').value=S.pad;$('count').value=S.count;$('bg2').value=S.bg2;$('cut').checked=S.cut;
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});
+}
+$('kind').onchange=()=>{S.kind=$('kind').value;$('kindCustom').hidden=S.kind!=='__custom';if(S.kind==='整理券'||S.kind==='駐車券'){S.stub=false;$('stub').checked=false;}if(S.kind==='引換券'||S.kind==='入場券'){S.stub=true;$('stub').checked=true;}render();};
+for(const k of ['kindCustom','ev','dt','nt','shop','pre']){$(k).oninput=()=>{S[k]=$(k).value;render();};}
+for(const k of ['pad','bg2']){$(k).onchange=()=>{S[k]=$(k).value;render();};}
+$('start').oninput=()=>{S.start=Math.max(0,Math.min(99999,+$('start').value||0));render();};$('start').onchange=$('start').oninput;
+$('count').oninput=()=>{S.count=Math.max(1,Math.min(500,+$('count').value||1));render();};$('count').onchange=$('count').oninput;
+for(const k of ['stub','cut'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+function ticket(i){const n=numStr(i);const k=kind();
+  return `<div class="tk${S.stub?'':' one'}"><div class="mn"><div class="bar"></div><div class="ev">${esc(S.ev)||'&nbsp;'}</div><div class="kind">${esc(k)}</div><div class="num"><small>No.</small>${n}</div><div class="dt">${esc(S.dt)}</div>${S.nt?`<div class="nt">${esc(S.nt)}</div>`:''}${S.shop?`<div class="ft">${esc(S.shop)}</div>`:''}</div>${S.stub?`<div class="sb"><div class="lb">半券</div><div class="n2">${n}</div><div class="e2">${esc(S.ev)}</div><div class="d2">${esc(S.dt)}</div></div>`:''}${DEMO?'<div class="wm">DEMO</div>':''}</div>`;}
+function render(){save();const per=10;let pages=Math.ceil(S.count/per);if(DEMO)pages=1;let html='';
+  for(let p=0;p<pages;p++){html+=`<div class="page${S.cut?'':' nocut'}" style="--c:${S.color};--bg2:${S.bg2}">`;for(let k=0;k<per;k++){const i=p*per+k;if(i>=S.count)break;html+=ticket(i);}html+='</div>';}
+  $('pages').innerHTML=html;}
+function drawOne(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';const n=S.pre+String(S.start).padStart(+S.pad,'0');const sw=S.stub?W*0.3:0;
+  x.fillStyle=S.bg2;x.fillRect(0,0,W,H);x.fillStyle=S.color;x.fillRect(0,0,W*0.025,H);
+  x.textBaseline='top';x.textAlign='left';const L=W*0.07;
+  x.fillStyle=S.color;let fs=H*0.1;x.font=`900 ${fs}px ${F}`;while(x.measureText(S.ev).width>W-sw-L-W*0.04&&fs>H*0.04){fs*=0.92;x.font=`900 ${fs}px ${F}`;}x.fillText(S.ev,L,H*0.08);
+  x.fillStyle='#777';x.font=`500 ${H*0.05}px ${F}`;x.fillText(kind(),L,H*0.08+fs*1.4);
+  x.fillStyle=S.color;x.font=`900 ${H*0.09}px ${F}`;x.fillText('No.',L,H*0.5);const nw=x.measureText('No. ').width;x.fillStyle='#1b1b1b';x.font=`900 ${H*0.24}px ${F}`;x.textBaseline='alphabetic';x.fillText(n,L+nw,H*0.68);
+  x.textBaseline='top';x.fillStyle='#333';x.font=`700 ${H*0.055}px ${F}`;x.fillText(S.dt,L,H*0.74);
+  x.fillStyle='#666';x.font=`500 ${H*0.042}px ${F}`;(S.nt||'').split('\n').slice(0,2).forEach((l,i)=>x.fillText(l,L,H*0.84+i*H*0.055));
+  if(S.stub){x.setLineDash([W*0.01,W*0.008]);x.strokeStyle='#999';x.lineWidth=2;x.beginPath();x.moveTo(W-sw,0);x.lineTo(W-sw,H);x.stroke();x.setLineDash([]);x.textAlign='center';x.fillStyle='#777';x.font=`500 ${H*0.05}px ${F}`;x.fillText('半券',W-sw/2,H*0.22);x.fillStyle=S.color;x.font=`900 ${H*0.16}px ${F}`;x.fillText(n,W-sw/2,H*0.36);x.fillStyle='#555';x.font=`500 ${H*0.045}px ${F}`;let e=S.ev;while(x.measureText(e).width>sw*0.9&&e.length>2)e=e.slice(0,-1);x.fillText(e,W-sw/2,H*0.62);}
+  if(DEMO){x.fillStyle='rgba(0,0,0,.2)';x.font=`900 ${H*0.3}px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>drawOne(1080,600).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ticket.png';a.click();toast('PNG を保存');},'image/png');
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>

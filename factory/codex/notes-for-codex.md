@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-24 向け（木）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **laundry-vol1**（コインランドリー・ランドリー、Release 12/29）。prefix は **`ldr-`**（未使用を確認済み）
+- brief は calendar.json の laundry-vol1 を読む。cleaning-vol1（ハウスクリーニング）と分けて「洗濯機の使い方・料金・混雑」。laundry-vol2（2/8・使い方・料金解説）が後ろに控えているので、vol1 は「店舗紹介・設備・混雑・注意」寄りにして、使い方 STEP は 1 つだけにする。価格は「一例」。実在のチェーン名・洗剤ブランド名は不可
+- PACKS は `'lash-vol1'` の行の直後に `'laundry-vol1': { name: 'コインランドリー・ランドリー テロップ集', short: 'ランドリー', price: 1980 }` を追加
+- フォント: Zen Maru Gothic 700/900・Noto Sans JP 700・M PLUS 1p 900・BIZ UDPGothic 700
+- 木曜なのでアプリは無し。金曜（12/25）は #29 の候補: apps/receipt-memo/（手書き用の領収書・お品書きメモ）か apps/year-end-notice/（年末年始の営業案内 1 枚）
+- calendar.json は 2027/3/26 以降を 2 本追加（空いている語: 貸衣装・ドレス（brief 済みの dress-vol1 を使ってよい）・花火・帽子・鞄・傘・爬虫類・昆虫・鳥。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-23 向け（水）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **lash-vol1**（まつげ・眉サロン、Release 12/28）。prefix は **`lsh-`**（未使用を確認済み）
 - brief は calendar.json の lash-vol1 を読む。nail／beauty と分けて「目元・眉」。効果の断定は不可、「施術後 24 時間は濡らさない」「アレルギー（パッチテスト）」の注意帯はやわらかい色で必須。価格は「一例」。Kaisei Decol 700 は 1 つだけ
