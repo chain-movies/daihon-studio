@@ -1199,8 +1199,14 @@ def cmd_doctor(_argv):
     cfg = load_config()
     print("設定ファイル : %s (%s)" % (CONFIG_PATH, "あり" if CONFIG_PATH.exists() else "なし"))
     print("Vault        : %s" % (cfg.get("vault") or "(未設定)"))
+    real = vault_root(cfg, allow_pending=False)
     root = vault_root(cfg)
-    print("Vault 存在   : %s" % ("OK" if root else "NG（パスが見つかりません）"))
+    if real:
+        print("Vault 存在   : OK")
+    elif root:
+        print("Vault 存在   : まだ無い（退避先に書いています）")
+    else:
+        print("Vault 存在   : NG（パスが見つかりません）")
     if root:
         n = sum(1 for _ in iter_notes(cfg))
         print("対象ノート数 : %d" % n)

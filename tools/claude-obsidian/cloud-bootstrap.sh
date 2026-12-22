@@ -1,7 +1,17 @@
-# Claude Code on the web の「Setup script」に貼る内容（これ自体は数行）。
-# 実体は下の cloud-setup.sh（リポジトリで管理・レビュー可能）。
+# Claude Code on the web の環境設定「Setup script」に貼る内容。
+# 実体はリポジトリの tools/claude-obsidian/cloud-setup.sh（レビュー可能）。
+# main を先に見て、まだマージされていなければ作業ブランチから取る。
 set -u
-RAW="https://raw.githubusercontent.com/chain-movies/daihon-studio/main/tools/claude-obsidian/cloud-setup.sh"
-curl -fsSL --retry 3 --max-time 60 "$RAW" -o /tmp/claude-obsidian-setup.sh || exit 0
-bash /tmp/claude-obsidian-setup.sh || true
+BASE="https://raw.githubusercontent.com/chain-movies/daihon-studio"
+REFS="main claude/claude-obsidian-integration-cb3ev9"
+for ref in $REFS; do
+  if curl -fsSL --retry 2 --max-time 60 \
+      "$BASE/$ref/tools/claude-obsidian/cloud-setup.sh" \
+      -o /tmp/claude-obsidian-setup.sh 2>/dev/null; then
+    echo "[claude-obsidian] setup from $ref"
+    CLAUDE_MEMORY_BRANCH="$ref" bash /tmp/claude-obsidian-setup.sh || true
+    exit 0
+  fi
+done
+echo "[claude-obsidian] セットアップスクリプトを取得できませんでした" >&2
 exit 0
