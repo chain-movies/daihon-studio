@@ -1,7 +1,7 @@
 ---
 description: いまの決定事項・前提を Obsidian のプロジェクトノートに永続化する
 argument-hint: [覚えておくこと]
-allowed-tools: Bash(python3 *obsidian_memory.py*)
+allowed-tools: Bash
 ---
 
 次の内容を Obsidian のプロジェクトノートに追記して、今後のセッションでも思い出せるようにしてください。
@@ -17,3 +17,5 @@ python3 ~/.claude/obsidian-memory/obsidian_memory.py remember "（ここに内�
 ```
 
 実行後、どのノートのどこに書いたかを一行で報告する。
+
+（Windows で `python3` が無い場合は `python` に読み替える）

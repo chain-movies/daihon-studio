@@ -25,6 +25,8 @@ obsidian_memory.py — Claude Code の作業内容を Obsidian に自動で記�
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import time
 import unicodedata
@@ -55,6 +57,21 @@ DEFAULTS = {
     "exclude": [".obsidian", ".trash", "Templates"],
     "redact": True,
     "locale": "ja",
+    "mode": "local",
+    "git": {
+        "enabled": False,
+        "repo_dir": "",
+        "remote": "origin",
+        "branch": "main",
+        "subdir": "ClaudeCode",
+        "github_repo": "",
+        "pull_on_session_start": True,
+        "push_on_session_end": True,
+        "push_on_stop": False,
+        "user_name": "Claude Code",
+        "user_email": "noreply@anthropic.com",
+        "timeout": 120,
+    },
 }
 
 # --------------------------------------------------------------------------
@@ -95,12 +112,33 @@ def load_config():
     return cfg
 
 
-def vault_root(cfg):
+PENDING_DIR = BASE / "pending"
+
+
+def vault_root(cfg, allow_pending=True):
+    """ノートを書く・読む起点。
+
+    クラウド環境では記憶リポジトリがまだクローンされていないことがある。
+    その場合は PENDING_DIR に同じ相対パスで書いておき、あとで `sync push` が
+    リポジトリへ移してコミットする。記録を取りこぼさないための退避先。
+    """
     v = cfg.get("vault")
-    if not v:
-        return None
-    p = Path(v)
-    return p if p.is_dir() else None
+    if v:
+        p = Path(v)
+        if p.is_dir():
+            return p
+    if allow_pending and cfg.get("git", {}).get("enabled"):
+        try:
+            PENDING_DIR.mkdir(parents=True, exist_ok=True)
+            return PENDING_DIR
+        except Exception:
+            return None
+    return None
+
+
+def using_pending(cfg):
+    root = vault_root(cfg)
+    return root is not None and root == PENDING_DIR
 
 
 def now_local():
@@ -210,6 +248,25 @@ def is_excluded(rel, cfg):
     return False
 
 
+def walk_markdown(base):
+    """base 以下の .md を列挙する。
+
+    Vault の ClaudeCode は記憶リポジトリへのリンク（Windows ではジャンクション）に
+    なりうる。Python 3.13 以降の Path.rglob は既定でリンクを辿らないため、
+    os.walk(followlinks=True) を使う。ループ防止に実パスを記録する。
+    """
+    visited = set()
+    for dirpath, dirnames, filenames in os.walk(str(base), followlinks=True):
+        real = os.path.realpath(dirpath)
+        if real in visited:
+            dirnames[:] = []
+            continue
+        visited.add(real)
+        for name in filenames:
+            if name.lower().endswith(".md"):
+                yield Path(dirpath) / name
+
+
 def iter_notes(cfg):
     root = vault_root(cfg)
     if not root:
@@ -220,7 +277,7 @@ def iter_notes(cfg):
         base = root / sd if sd else root
         if not base.is_dir():
             continue
-        for p in base.rglob("*.md"):
+        for p in walk_markdown(base):
             try:
                 rel = p.relative_to(root)
             except Exception:
@@ -533,7 +590,7 @@ def append_once(path, heading, line):
 def update_daily_note(st, cfg):
     dn = cfg.get("daily_note", {})
     root = vault_root(cfg)
-    if not root or not dn.get("enabled", True):
+    if not root or not dn.get("enabled", True) or using_pending(cfg):
         return
     try:
         fname = now_local().strftime(dn.get("format", "%Y-%m-%d")) + ".md"
@@ -579,6 +636,216 @@ def update_project_note(st, cfg):
         append_once(path, "## セッション履歴", "- %s [[%s]] — %s" % (st.get("started", "")[:10], title, summary))
     except Exception as e:
         log("project note failed: %r" % e)
+
+
+# --------------------------------------------------------------------------
+# Git 同期（クラウドのセッションとローカルの Obsidian をつなぐ）
+# --------------------------------------------------------------------------
+
+
+def git_cfg(cfg):
+    return cfg.get("git", {}) or {}
+
+
+def git_repo(cfg):
+    """記憶リポジトリのクローン。まだ無ければ None。"""
+    g = git_cfg(cfg)
+    if not g.get("enabled"):
+        return None
+    d = os.path.expanduser(g.get("repo_dir") or "")
+    if not d:
+        return None
+    p = Path(d)
+    return p if (p / ".git").exists() else None
+
+
+def run_git(cfg, args, repo=None, timeout=None):
+    repo = repo or git_repo(cfg)
+    if repo is None:
+        return (1, "記憶リポジトリが見つかりません")
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(repo)] + list(args),
+            capture_output=True, text=True, errors="replace",
+            timeout=timeout or int(git_cfg(cfg).get("timeout", 120)),
+        )
+        return (r.returncode, ((r.stdout or "") + (r.stderr or "")).strip())
+    except Exception as e:
+        return (1, "git 実行に失敗: %r" % e)
+
+
+def git_identity(cfg, repo):
+    g = git_cfg(cfg)
+    for key, val in (("user.name", g.get("user_name")), ("user.email", g.get("user_email"))):
+        if not val:
+            continue
+        rc, _out = run_git(cfg, ["config", "--get", key], repo=repo)
+        if rc != 0:
+            run_git(cfg, ["config", key, val], repo=repo)
+
+
+def collect_bullets(text):
+    """見出しごとの箇条書きを拾う。追記専用ノートをマージするために使う。"""
+    sections, cur = {}, None
+    for line in (text or "").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            cur = stripped
+            sections.setdefault(cur, [])
+        elif cur and stripped.startswith("- "):
+            sections[cur].append(stripped)
+    return sections
+
+
+def merge_note_into(src, dst):
+    """退避ノート src を、既存の dst を壊さずに取り込む。
+
+    セッションノート（AUTO_END マーカーあり）は自動生成部分だけ差し替え、
+    マーカーの無い追記型ノート（プロジェクトノート等）は箇条書きを
+    見出しごとに append_once する。dst 側にしかない行は必ず残る。
+    """
+    try:
+        text = src.read_text(encoding="utf-8")
+    except Exception as e:
+        log("merge_note_into read failed: %r" % e)
+        return
+    idx = text.find(AUTO_END)
+    if idx != -1:
+        write_with_marker(dst, text[:idx + len(AUTO_END)] + "\n")
+        return
+    for heading, bullets in collect_bullets(text).items():
+        for bullet in bullets:
+            try:
+                append_once(dst, heading, bullet)
+            except Exception as e:
+                log("append_once during merge failed: %r" % e)
+
+
+def merge_pending_into_repo(cfg, repo):
+    """クローン前に PENDING_DIR へ書いたノートをリポジトリへ移す。"""
+    moved = []
+    if not PENDING_DIR.is_dir():
+        return moved
+    for src in PENDING_DIR.rglob("*.md"):
+        try:
+            rel = src.relative_to(PENDING_DIR)
+            dst = repo / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.exists():
+                merge_note_into(src, dst)
+            else:
+                shutil.copy2(src, dst)
+            src.unlink()
+            moved.append(str(rel).replace(os.sep, "/"))
+        except Exception as e:
+            log("pending move failed for %s: %r" % (src, e))
+    # 空ディレクトリを掃除
+    for d in sorted((d for d in PENDING_DIR.rglob("*") if d.is_dir()), reverse=True):
+        try:
+            d.rmdir()
+        except Exception:
+            pass
+    return moved
+
+
+def git_resolve_conflicts(cfg, repo, st):
+    """衝突したノートは相手側を採用し直し、自分の追記だけを当て直す。
+
+    セッションノートは一意な名前なので衝突しない。衝突しうるのは
+    プロジェクトノートの「セッション履歴」など追記専用の箇所だけで、
+    こちらの追記は append_once で冪等に当て直せる。
+    """
+    rc, out = run_git(cfg, ["diff", "--name-only", "--diff-filter=U"], repo=repo)
+    conflicted = [l.strip() for l in out.splitlines() if l.strip()] if rc == 0 else []
+    if not conflicted:
+        return []
+    for rel in conflicted:
+        run_git(cfg, ["checkout", "--theirs", "--", rel], repo=repo)
+        run_git(cfg, ["add", "--", rel], repo=repo)
+    if st:
+        try:
+            update_project_note(st, cfg)
+        except Exception as e:
+            log("re-apply after conflict failed: %r" % e)
+        run_git(cfg, ["add", "-A", "--", git_cfg(cfg).get("subdir", "ClaudeCode")], repo=repo)
+    return conflicted
+
+
+def git_pull(cfg):
+    repo = git_repo(cfg)
+    if repo is None:
+        return (False, "記憶リポジトリが未取得です")
+    g = git_cfg(cfg)
+    remote, branch = g.get("remote", "origin"), g.get("branch", "main")
+    rc, out = run_git(cfg, ["fetch", remote, branch], repo=repo)
+    if rc != 0:
+        return (False, "fetch 失敗: %s" % clip(out, 300))
+    rc, out = run_git(cfg, ["merge", "--no-edit", "FETCH_HEAD"], repo=repo)
+    if rc != 0:
+        if git_resolve_conflicts(cfg, repo, None):
+            run_git(cfg, ["commit", "--no-edit"], repo=repo)
+            return (True, "衝突を解消して取り込みました")
+        return (False, "merge 失敗: %s" % clip(out, 300))
+    return (True, "最新の記憶を取り込みました")
+
+
+def git_push(cfg, st=None):
+    repo = git_repo(cfg)
+    if repo is None:
+        pend = len(list(walk_markdown(PENDING_DIR))) if PENDING_DIR.is_dir() else 0
+        return (False, "記憶リポジトリが未取得です（未同期のノート %d 件は %s に退避済み）" % (pend, PENDING_DIR))
+    g = git_cfg(cfg)
+    remote, branch, subdir = g.get("remote", "origin"), g.get("branch", "main"), g.get("subdir", "ClaudeCode")
+    git_identity(cfg, repo)
+    moved = merge_pending_into_repo(cfg, repo)
+
+    run_git(cfg, ["add", "-A", "--", subdir], repo=repo)
+    rc, _out = run_git(cfg, ["diff", "--cached", "--quiet"], repo=repo)
+    had_changes = rc != 0
+    if had_changes:
+        msg = "memory: %s" % (st.get("title") if st else now_local().strftime("%Y-%m-%d %H:%M"))
+        rc, out = run_git(cfg, ["commit", "-m", msg], repo=repo)
+        if rc != 0:
+            return (False, "commit 失敗: %s" % clip(out, 300))
+
+    rc, out = run_git(cfg, ["fetch", remote, branch], repo=repo)
+    if rc == 0:
+        rc2, out2 = run_git(cfg, ["merge", "--no-edit", "FETCH_HEAD"], repo=repo)
+        if rc2 != 0:
+            if git_resolve_conflicts(cfg, repo, st):
+                run_git(cfg, ["commit", "--no-edit"], repo=repo)
+            else:
+                run_git(cfg, ["merge", "--abort"], repo=repo)
+                return (False, "merge 失敗（手動対応が必要）: %s" % clip(out2, 300))
+
+    rc, out = run_git(cfg, ["push", remote, "HEAD:%s" % branch], repo=repo)
+    if rc != 0:
+        return (False, "push 失敗: %s" % clip(out, 300))
+    detail = "（退避分 %d 件を取り込み）" % len(moved) if moved else ""
+    return (True, ("記憶を push しました%s" % detail) if had_changes or moved else "変更なし（push 済み）")
+
+
+def bootstrap_instructions(cfg):
+    """記憶リポジトリがまだ無いクラウドセッション向けの、取得手順の指示。"""
+    g = git_cfg(cfg)
+    repo_dir = os.path.expanduser(g.get("repo_dir") or "")
+    slug = g.get("github_repo") or "<owner>/<repo>"
+    owner, _, name = slug.partition("/")
+    return "\n".join([
+        "### 記憶リポジトリが未取得です（最初にこれをやってください）",
+        "",
+        "このセッションの作業記録は Obsidian に残す運用です。いまは記憶リポジトリが",
+        "クローンされていないため、ノートは一時退避先に書かれています。",
+        "作業を始める前に、次を順に実行してください。",
+        "",
+        "1. `add_repo` ツールで `owner=%s`, `repo=%s`, `access=\"push\"` を指定して" % (owner, name or "claude-memory"),
+        "   リポジトリをこのセッションに追加する",
+        "2. 返ってきたクローンコマンドで `%s` にクローンする" % (repo_dir or "(config の git.repo_dir)"),
+        "3. `python3 %s sync pull` を実行して過去の記憶を取り込む" % str(BASE / "obsidian_memory.py"),
+        "4. 以降は普通に作業してよい。終わりに `sync push` が自動で走る",
+        "",
+        "_このリポジトリは作業記録専用です。コードの作業ディレクトリとは別物として扱ってください。_",
+    ])
 
 
 # --------------------------------------------------------------------------
@@ -643,7 +910,7 @@ def recent_sessions(cfg, cwd, limit=3, exclude_note=None):
     if not sess_dir.is_dir():
         return []
     cands = []
-    for p in sess_dir.rglob("*.md"):
+    for p in walk_markdown(sess_dir):
         try:
             rel = str(p.relative_to(root)).replace(os.sep, "/")
             if exclude_note and rel == exclude_note:
@@ -666,11 +933,22 @@ def hook_session_start(payload, cfg):
         st["project"] = project_name(payload["cwd"])
     save_state(st["session_id"], st)
 
+    g = git_cfg(cfg)
+    notices = []
+    if g.get("enabled"):
+        if git_repo(cfg) is not None:
+            if g.get("pull_on_session_start", True):
+                ok, msg = git_pull(cfg)
+                if not ok:
+                    notices.append("記憶リポジトリの取り込みに失敗: %s" % msg)
+        else:
+            notices.append(bootstrap_instructions(cfg))
+
     if not cfg.get("recall", {}).get("session_start", True) or not vault_root(cfg):
-        emit("SessionStart")
+        emit("SessionStart", additional_context="\n\n".join(notices) if notices else "")
         return
 
-    parts = []
+    parts = list(notices)
     root = vault_root(cfg)
     proj_note = root / cfg.get("root", "ClaudeCode") / cfg.get("projects_dir", "Projects") / (
         safe_slug(st["project"], 48) + ".md")
@@ -793,14 +1071,25 @@ def finalize(payload, cfg, ended=False):
 
 
 def hook_stop(payload, cfg):
-    finalize(payload, cfg, ended=False)
-    emit("Stop")
+    st = finalize(payload, cfg, ended=False)
+    msg = ""
+    g = git_cfg(cfg)
+    if g.get("enabled") and g.get("push_on_stop", False) and git_repo(cfg) is not None:
+        ok, detail = git_push(cfg, st)
+        if not ok:
+            msg = "記憶の push に失敗: %s" % detail
+    emit("Stop", system_message=msg)
 
 
 def hook_session_end(payload, cfg):
-    finalize(payload, cfg, ended=True)
+    st = finalize(payload, cfg, ended=True)
     prune_state(days=45)
-    emit("SessionEnd")
+    msg = ""
+    g = git_cfg(cfg)
+    if g.get("enabled") and g.get("push_on_session_end", True):
+        ok, detail = git_push(cfg, st)
+        msg = detail if ok else ("記憶の push に失敗: %s" % detail)
+    emit("SessionEnd", system_message=msg)
 
 
 def prune_state(days=45):
@@ -877,6 +1166,26 @@ def cmd_remember(argv):
     print("Obsidian に記録しました: %s" % path)
 
 
+def cmd_sync(argv):
+    cfg = load_config()
+    what = (argv[0] if argv else "push").strip()
+    if not git_cfg(cfg).get("enabled"):
+        print("Git 同期は無効です（config.json の git.enabled を true に）。")
+        return
+    if what in ("pull", "down"):
+        ok, msg = git_pull(cfg)
+    elif what in ("push", "up"):
+        ok, msg = git_push(cfg)
+    elif what in ("both", "sync"):
+        ok, msg = git_pull(cfg)
+        print(("OK: " if ok else "NG: ") + msg)
+        ok, msg = git_push(cfg)
+    else:
+        print("使い方: obsidian_memory.py sync [pull|push|both]")
+        return
+    print(("OK: " if ok else "NG: ") + msg)
+
+
 def cmd_reindex(_argv):
     cfg = load_config()
     if not vault_root(cfg):
@@ -899,10 +1208,24 @@ def cmd_doctor(_argv):
     print("状態ファイル : %s" % STATE_DIR)
     print("ログ         : %s" % LOG_PATH)
     print("Python       : %s" % sys.version.split()[0])
+    print("モード       : %s" % cfg.get("mode", "local"))
+    g = git_cfg(cfg)
+    if not g.get("enabled"):
+        print("Git 同期     : 無効（このマシンの中だけで完結）")
+        return
+    repo = git_repo(cfg)
+    print("Git 同期     : 有効 -> %s (%s/%s)" % (
+        g.get("github_repo") or "(未設定)", g.get("remote", "origin"), g.get("branch", "main")))
+    print("クローン     : %s" % (str(repo) if repo else "未取得（%s に退避中）" % PENDING_DIR))
+    if repo:
+        rc, out = run_git(cfg, ["status", "--short", "--branch"], repo=repo, timeout=30)
+        print("リポジトリ   : %s" % (clip(out, 400) if rc == 0 else "status 取得失敗"))
+    elif PENDING_DIR.is_dir():
+        print("退避ノート   : %d 件" % len(list(walk_markdown(PENDING_DIR))))
 
 
 COMMANDS = {"hook": cmd_hook, "recall": cmd_recall, "remember": cmd_remember,
-            "reindex": cmd_reindex, "doctor": cmd_doctor}
+            "reindex": cmd_reindex, "doctor": cmd_doctor, "sync": cmd_sync}
 
 
 def main():
