@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-25 向け（金）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **homecenter-vol1**（ホームセンター・DIY、Release 12/30）。prefix は **`hc-`**（未使用を確認済み）
+- brief は calendar.json の homecenter-vol1 を読む。diy-vol1（家庭 DIY）は既に PACKS にあるので、「売り場・工具・資材・カットサービス・レンタル」の店側の視点に寄せて重複を避ける。実在のチェーン名・工具ブランド名は不可。価格は「一例」
+- PACKS は `'laundry-vol1'` の行の直後に `'homecenter-vol1': { name: 'ホームセンター・DIY テロップ集', short: 'ホームセンター', price: 1980 }` を追加
+- フォント: Noto Sans JP 700/900・M PLUS 1p 900・BIZ UDPGothic 700・Zen Kaku Gothic New 700/900
+- 金曜なのでアプリ 1 本（#29）: apps/year-end-notice/（年末年始の営業案内 1 枚: 休業期間・最終営業日・営業開始日・時短の日を入れると A4 1 枚とハガキ 2 面と SNS 用 1080×1080 を同時に作る。カレンダー付きの簡易版）を優先。listing.md・README.txt・apps/index.html のカード（`<a class="card" href="ticket-stub/">` の前に挿入）・roadmap #29 の行。Playwright で console エラーなし・はみ出しなしを確認
+- calendar.json は 2027/3/28 以降を 2 本追加（空いている語: 花火・帽子（brief 済みの hat-vol1 を使ってよい）・鞄・傘・猫・犬・プラネタリウムは追加済み。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-24 向け（木）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **laundry-vol1**（コインランドリー・ランドリー、Release 12/29）。prefix は **`ldr-`**（未使用を確認済み）
 - brief は calendar.json の laundry-vol1 を読む。cleaning-vol1（ハウスクリーニング）と分けて「洗濯機の使い方・料金・混雑」。laundry-vol2（2/8・使い方・料金解説）が後ろに控えているので、vol1 は「店舗紹介・設備・混雑・注意」寄りにして、使い方 STEP は 1 つだけにする。価格は「一例」。実在のチェーン名・洗剤ブランド名は不可
