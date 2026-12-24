@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-26 向け（土）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **sportsshop-vol1**（スポーツ用品店、Release 12/31）。prefix は **`ss-`**（未使用を確認済み）
+- brief は calendar.json の sportsshop-vol1 を読む。gym／kidsport／sports と分けて「用品の選び方と売り場」。レッド #d7263d はセールのみ。Dela Gothic One は数字・英字のみ（和文は M PLUS 1p）。実在の店名・スポーツブランド名は不可。価格は「一例」
+- PACKS は `'homecenter-vol1'` の行の直後に `'sportsshop-vol1': { name: 'スポーツ用品店 テロップ集', short: 'スポーツ用品', price: 1980 }` を追加
+- フォント: Dela Gothic One 400・M PLUS 1p 900・Noto Sans JP 700/900・Zen Kaku Gothic New 700
+- 土曜なのでアプリは無し。月曜（12/28）は #30 の候補: apps/receipt-memo/（手書き用の領収書・お品書きメモ）か apps/menu-qr/（メニュー QR 卓上カード）
+- calendar.json は 2027/3/30 以降を 2 本追加（空いている語: 花火・鞄・傘・犬・焼き鳥・おでん・ケーキ。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回。Dela の和文チェック（nonascii regex）も忘れずに
+
 ## 2026-12-25 向け（金）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **homecenter-vol1**（ホームセンター・DIY、Release 12/30）。prefix は **`hc-`**（未使用を確認済み）
 - brief は calendar.json の homecenter-vol1 を読む。diy-vol1（家庭 DIY）は既に PACKS にあるので、「売り場・工具・資材・カットサービス・レンタル」の店側の視点に寄せて重複を避ける。実在のチェーン名・工具ブランド名は不可。価格は「一例」

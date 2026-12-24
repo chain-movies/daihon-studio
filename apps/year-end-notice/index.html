@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>年末年始 営業案内 メーカー｜休業日を入れるだけで A4・SNS 用を同時に</title>
+<meta name="description" content="休業の開始日・終了日と営業開始日を入れるだけで、年末年始（お盆・GW にも）の営業案内を A4 1 枚とカレンダー付きで作成。時短営業の日、メッセージ、店名・連絡先、色 6 種、下地 4 種、1080×1080 の SNS 用 PNG も同時に書き出し。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#c8412b,#c9a227);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],input[type=date],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:6px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+/* ---- A4 ---- */
+.page{width:210mm;height:297mm;margin:0 auto 16px;background:var(--bg2);color:#1b1b1b;display:flex;flex-direction:column;align-items:center;text-align:center;padding:18mm 16mm;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;position:relative;overflow:hidden}
+.page .frame{position:absolute;inset:7mm;border:1mm solid var(--c);border-radius:3mm;pointer-events:none}
+.page .shop{font-size:13pt;font-weight:700;letter-spacing:.14em;color:#555}
+.page .ttl{font-size:30pt;font-weight:900;color:var(--c);letter-spacing:.1em;margin-top:3mm;line-height:1.2}
+.page .ttl small{display:block;font-size:11pt;font-weight:700;letter-spacing:.3em;color:#777;margin-bottom:1mm}
+.page .big{margin-top:8mm;font-size:27pt;font-weight:900;line-height:1.2;color:#1b1b1b;letter-spacing:.02em;width:100%}
+.page .big .lb{display:block;font-size:12pt;font-weight:700;color:var(--c);letter-spacing:.2em;margin-bottom:1.5mm}
+.page .big .rng{display:block;white-space:nowrap}
+.page .open{margin-top:6mm;font-size:17pt;font-weight:700;color:#1b1b1b;background:var(--c);color:#fff;padding:2.5mm 10mm;border-radius:2mm}
+.page .short{margin-top:5mm;font-size:11pt;font-weight:700;color:#333;line-height:1.5;white-space:pre-wrap}
+.page .cal{display:flex;gap:8mm;margin-top:7mm;justify-content:center}
+.page .m{width:66mm}
+.page .m .mn{font-size:11pt;font-weight:900;color:var(--c);letter-spacing:.1em;margin-bottom:1.5mm}
+.page .m table{width:100%;border-collapse:collapse;table-layout:fixed}
+.page .m th{font-size:7pt;color:#777;font-weight:700;padding:0.8mm 0;border-bottom:0.3mm solid var(--c)}
+.page .m th.su{color:#c8412b}.page .m th.sa{color:#2b6cb0}
+.page .m td{font-size:9pt;font-weight:700;text-align:center;height:7.2mm;color:#1b1b1b;position:relative}
+.page .m td.su{color:#c8412b}.page .m td.sa{color:#2b6cb0}
+.page .m td.off{background:var(--c);color:#fff;border-radius:1mm}
+.page .m td.sh{box-shadow:inset 0 0 0 0.5mm var(--c);border-radius:1mm;color:var(--c)}
+.page .lg{margin-top:3mm;font-size:8pt;color:#555;display:flex;gap:6mm;justify-content:center;align-items:center}
+.page .lg i{display:inline-block;width:3.5mm;height:3.5mm;vertical-align:middle;margin-right:1mm;border-radius:0.7mm}
+.page .msg{margin-top:auto;font-size:11pt;color:#333;line-height:1.6;white-space:pre-wrap}
+.page .ft{margin-top:3mm;font-size:10pt;font-weight:700;color:var(--c);letter-spacing:.08em}
+.page .wm{position:absolute;right:3mm;bottom:2mm;font-size:7pt;color:#bbb}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">🎍</span><span>年末年始 営業案内 メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">休業日を入れるだけで A4 と SNS 用を同時に</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 透かしあり</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>内容</h3>
+    <label>タイトル</label>
+    <select id="ttl"><option>年末年始 営業のご案内</option><option>年末年始 休業のお知らせ</option><option>お盆休業のお知らせ</option><option>ゴールデンウィーク 営業のご案内</option><option>臨時休業のお知らせ</option><option value="__custom">自由入力…</option></select>
+    <input type="text" id="ttlCustom" placeholder="自由入力（例: 冬季休業のお知らせ）" style="margin-top:6px" hidden>
+    <div class="row"><div><label>休業 開始日</label><input type="date" id="from"></div><div><label>休業 終了日</label><input type="date" id="to"></div></div>
+    <label>営業開始日（この日から通常営業）</label><input type="date" id="reopen">
+    <label>最終営業日・時短の日（1 行 1 件「日付 内容」。日付は 12/28 や 1/4 の形）</label>
+    <textarea id="sh">12/30 17:00 まで
+1/5 11:00 から</textarea>
+    <label>メッセージ（2〜3 行）</label>
+    <textarea id="msg">本年もご愛顧いただき、誠にありがとうございました。
+来年も変わらぬご愛顧のほど、よろしくお願いいたします。</textarea>
+    <label>店名</label><input type="text" id="shop" placeholder="例: 〇〇食堂">
+    <label>連絡先・ひとこと（下に小さく）</label><input type="text" id="ft" placeholder="例: TEL 000-0000-0000・休業中のご注文は 1/5 以降に順次対応">
+    <h3>レイアウト</h3>
+    <div class="row"><div><label>色</label><div class="sw" id="sw"></div></div><div><label>下地</label><select id="bg2"><option value="#ffffff">白</option><option value="#fff6e5">クリーム</option><option value="#f6f1e7">生成り</option><option value="#eef3f8">淡いブルー</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="cal" checked> カレンダーを入れる（休業期間の月を自動で）</label>
+    <label class="chk"><input type="checkbox" id="frame" checked> 枠線を入れる</label>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="png">SNS 用 PNG（1080×1080）</button>
+    <div class="note">休業期間はカレンダーに色が付き、時短の日は枠で示されます。日付を変えればお盆や GW にも使えます。入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（透かし）
+const COLORS=['#c8412b','#1d3557','#1f5a3a','#c9a227','#7a5c9e','#333333'];
+const DOWS=['日','月','火','水','木','金','土'];
+const $=id=>document.getElementById(id);
+const KEY='year-end-notice-v1';
+const Y=new Date().getFullYear();
+let S=load()||{ttl:'年末年始 営業のご案内',ttlCustom:'',from:Y+'-12-31',to:(Y+1)+'-01-04',reopen:(Y+1)+'-01-05',sh:$('sh').value,msg:$('msg').value,shop:'',ft:'',bg2:'#ffffff',color:COLORS[0],cal:true,frame:true};
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function ttl(){return S.ttl==='__custom'?(S.ttlCustom||'営業のご案内'):S.ttl;}
+function pd(s){const m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+function fmt(d,withY){if(!d)return '';return (withY?d.getFullYear()+'年 ':'')+(d.getMonth()+1)+'月'+d.getDate()+'日（'+DOWS[d.getDay()]+'）';}
+function buildSide(){
+  $('ttl').value=S.ttl;$('ttlCustom').value=S.ttlCustom;$('ttlCustom').hidden=S.ttl!=='__custom';$('from').value=S.from;$('to').value=S.to;$('reopen').value=S.reopen;$('sh').value=S.sh;$('msg').value=S.msg;$('shop').value=S.shop;$('ft').value=S.ft;$('bg2').value=S.bg2;$('cal').checked=S.cal;$('frame').checked=S.frame;
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});
+}
+$('ttl').onchange=()=>{S.ttl=$('ttl').value;$('ttlCustom').hidden=S.ttl!=='__custom';render();};
+for(const k of ['ttlCustom','sh','msg','shop','ft']){$(k).oninput=()=>{S[k]=$(k).value;render();};}
+for(const k of ['from','to','reopen','bg2']){$(k).onchange=()=>{S[k]=$(k).value;render();};}
+for(const k of ['cal','frame'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+function shorts(){const out={};S.sh.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{1,2})[\/月](\d{1,2})日?\s*(.*)$/);if(m)out[(+m[1])+'/'+(+m[2])]=m[3];});return out;}
+function inRange(d){const a=pd(S.from),b=pd(S.to);if(!a||!b)return false;const t=d.getTime();return t>=a.getTime()&&t<=b.getTime();}
+function months(){const a=pd(S.from),b=pd(S.to)||a;if(!a)return [];const list=[];let y=a.getFullYear(),m=a.getMonth();const end=b.getFullYear()*12+b.getMonth();while(y*12+m<=end&&list.length<3){list.push({y,m});m++;if(m>11){m=0;y++;}}return list;}
+function monthHTML({y,m}){const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();const sh=shorts();let th='';for(let i=0;i<7;i++)th+=`<th class="${i===0?'su':i===6?'sa':''}">${DOWS[i]}</th>`;
+  let rows='',row='',col=0;for(let i=0;i<first;i++){row+='<td></td>';col++;}
+  for(let d=1;d<=days;d++){const dt=new Date(y,m,d);const dow=dt.getDay();const off=inRange(dt);const s=sh[(m+1)+'/'+d]!==undefined;const cls=[dow===0?'su':dow===6?'sa':'',off?'off':'',(!off&&s)?'sh':''].filter(Boolean).join(' ');row+=`<td class="${cls}">${d}</td>`;col++;if(col===7){rows+=`<tr>${row}</tr>`;row='';col=0;}}
+  if(col){for(let i=col;i<7;i++)row+='<td></td>';rows+=`<tr>${row}</tr>`;}
+  return `<div class="m"><div class="mn">${y}年 ${m+1}月</div><table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>`;}
+function render(){save();const a=pd(S.from),b=pd(S.to),r=pd(S.reopen);const sh=shorts();const shLines=Object.entries(sh).map(([d,t])=>`${d}（${DOWS[new Date((+d.split('/')[0]<4?(a?a.getFullYear()+1:Y+1):(a?a.getFullYear():Y)),+d.split('/')[0]-1,+d.split('/')[1]).getDay()]}）${t?' '+t:''}`).join('\n');
+  const html=`<div class="page" style="--c:${S.color};--bg2:${S.bg2}">${S.frame?'<div class="frame"></div>':''}${S.shop?`<div class="shop">${esc(S.shop)}</div>`:''}<div class="ttl"><small>INFORMATION</small>${esc(ttl())}</div>
+  <div class="big"><span class="lb">休業期間</span><span class="rng">${esc(fmt(a,true))}</span>${b&&a&&b.getTime()!==a.getTime()?`<span class="rng">〜 ${esc(fmt(b,b.getFullYear()!==a.getFullYear()))}</span>`:''}</div>
+  ${r?`<div class="open">${esc(fmt(r,false))} より通常営業</div>`:''}${shLines?`<div class="short">${esc(shLines)}</div>`:''}
+  ${S.cal&&a?`<div class="cal">${months().map(monthHTML).join('')}</div><div class="lg"><span><i style="background:${S.color}"></i>休業日</span>${Object.keys(sh).length?`<span><i style="box-shadow:inset 0 0 0 0.5mm ${S.color}"></i>時短・最終営業</span>`:''}</div>`:''}
+  ${S.msg?`<div class="msg">${esc(S.msg)}</div>`:'<div class="msg"></div>'}${S.ft?`<div class="ft">${esc(S.ft)}</div>`:''}${DEMO?'<div class="wm">DEMO</div>':''}</div>`;
+  $('pages').innerHTML=html;document.querySelectorAll('.big .rng').forEach(e=>{let fs=27;const p=e.closest('.page');while(fs>14&&e.scrollWidth>p.clientWidth*0.86){fs-=1;e.style.fontSize=fs+'pt';}});}
+function drawOne(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';const a=pd(S.from),b=pd(S.to),r=pd(S.reopen);
+  x.fillStyle=S.bg2;x.fillRect(0,0,W,H);if(S.frame){x.strokeStyle=S.color;x.lineWidth=W*0.006;x.strokeRect(W*0.04,H*0.04,W*0.92,H*0.92);}
+  x.textAlign='center';x.textBaseline='middle';let y=H*0.14;
+  if(S.shop){x.fillStyle='#555';x.font=`700 ${H*0.035}px ${F}`;x.fillText(S.shop,W/2,y);y+=H*0.07;}
+  x.fillStyle=S.color;x.font=`900 ${H*0.065}px ${F}`;x.fillText(ttl(),W/2,y);y+=H*0.13;
+  x.fillStyle=S.color;x.font=`700 ${H*0.03}px ${F}`;x.fillText('休 業 期 間',W/2,y);y+=H*0.07;
+  x.fillStyle='#1b1b1b';x.font=`900 ${H*0.062}px ${F}`;x.fillText(fmt(a,true),W/2,y);y+=H*0.085;if(b&&a&&b.getTime()!==a.getTime()){x.fillText('〜 '+fmt(b,b.getFullYear()!==a.getFullYear()),W/2,y);y+=H*0.1;}
+  if(r){const t=fmt(r,false)+' より通常営業';x.font=`700 ${H*0.04}px ${F}`;const w=x.measureText(t).width+W*0.08;x.fillStyle=S.color;x.fillRect(W/2-w/2,y-H*0.035,w,H*0.07);x.fillStyle='#fff';x.fillText(t,W/2,y);y+=H*0.1;}
+  const sh=Object.entries(shorts());if(sh.length){x.fillStyle='#333';x.font=`700 ${H*0.03}px ${F}`;sh.slice(0,3).forEach(([d,t])=>{x.fillText(d+(t?' '+t:''),W/2,y);y+=H*0.045;});}
+  const msg=(S.msg||'').split('\n').filter(Boolean).slice(0,3);if(msg.length){x.fillStyle='#333';x.font=`500 ${H*0.028}px ${F}`;let my=H*0.84-(msg.length-1)*H*0.04;msg.forEach(l=>{x.fillText(l,W/2,my);my+=H*0.04;});}
+  if(S.ft){x.fillStyle=S.color;x.font=`700 ${H*0.026}px ${F}`;x.fillText(S.ft,W/2,H*0.93);}
+  if(DEMO){x.fillStyle='rgba(0,0,0,.2)';x.font=`900 ${H*0.25}px ${F}`;x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>drawOne(1080,1080).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='notice.png';a.click();toast('PNG を保存');},'image/png');
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>
