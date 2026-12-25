@@ -1,5 +1,14 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-27 向け（日）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **cafe-vol2**（カフェ Vol.2 テイクアウト・デリバリー、Release 1/1）。prefix は **`cf2-`**（`cf-` は cafe-vol1 で使用済み。`cf2-` は未使用を確認済み）
+- brief は calendar.json の cafe-vol2 を読む。cafe-vol1（店内・パン）と分けて「持ち帰り・配達・注文方法」。ネガ表現は避ける（「できたてをどうぞ」）。Klee One 600 は 1 つだけ。実在の店名・配達サービス名は不可。価格は「一例」
+- PACKS は `'sportsshop-vol1'` の行の直後に `'cafe-vol2': { name: 'カフェ Vol.2 テイクアウト・デリバリー テロップ集', short: 'カフェ vol.2', price: 1980 }` を追加
+- フォント: Zen Maru Gothic 700/900・Klee One 600（1 つ）・Noto Sans JP 700・M PLUS 1p 900
+- 日曜なのでアプリは無し。月曜（12/28）は #30 の候補: apps/receipt-memo/（手書き用の領収書・お品書きメモ）か apps/menu-qr/（メニュー QR 卓上カード）
+- calendar.json は 2027/4/1 以降を 2 本追加（空いている語: 花火・鞄・傘・犬・おでん・ケーキ・唐揚げ（brief は自分で書く）・定食・ワイン。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-26 向け（土）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **sportsshop-vol1**（スポーツ用品店、Release 12/31）。prefix は **`ss-`**（未使用を確認済み）
 - brief は calendar.json の sportsshop-vol1 を読む。gym／kidsport／sports と分けて「用品の選び方と売り場」。レッド #d7263d はセールのみ。Dela Gothic One は数字・英字のみ（和文は M PLUS 1p）。実在の店名・スポーツブランド名は不可。価格は「一例」
