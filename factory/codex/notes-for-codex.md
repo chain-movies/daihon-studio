@@ -1,5 +1,13 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-28 向け（月）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **sweets-vol2**（スイーツ Vol.2 バレンタイン、Release 1/2）。prefix は **`sw2-`**（`sw-` は sweets-vol1 で使用済み。`sw2-` は未使用を確認済み）
+- brief は calendar.json の sweets-vol2 を読む。sweets-vol1 と分けて「バレンタイン・チョコ・予約・ギフト」。実在のブランド名・百貨店名は不可。価格は「一例」。手書き系フォントは 1 つだけ
+- PACKS は `'cafe-vol2'` の行の直後に `'sweets-vol2': { name: 'スイーツ Vol.2 バレンタイン テロップ集', short: 'スイーツ vol.2', price: 1980 }` を追加（name は calendar の title に合わせる）
+- 月曜なのでアプリ 1 本: #30 は apps/menu-qr/（メニュー QR 卓上カード: 店名・QR 画像の貼り込み（画像アップロード）・案内文・A4 に 4 面・1080×1080 PNG）を本命、代替は apps/receipt-memo/（手書き用の領収書・お品書きメモ）。listing.md と README.txt、apps/index.html のカード（`year-end-notice/` のカードの前に挿入）、roadmap の #30 行を忘れずに
+- calendar.json は 2027/4/3 以降を 2 本追加（4/1 karaage-vol1・4/2 umbrella-vol1 は追加済み。ワイン・鞄は既存タイトルと重複で不可。空いている語: 花火・犬・おでん・ケーキ・定食（brief は自分で書く）。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-27 向け（日）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **cafe-vol2**（カフェ Vol.2 テイクアウト・デリバリー、Release 1/1）。prefix は **`cf2-`**（`cf-` は cafe-vol1 で使用済み。`cf2-` は未使用を確認済み）
 - brief は calendar.json の cafe-vol2 を読む。cafe-vol1（店内・パン）と分けて「持ち帰り・配達・注文方法」。ネガ表現は避ける（「できたてをどうぞ」）。Klee One 600 は 1 つだけ。実在の店名・配達サービス名は不可。価格は「一例」

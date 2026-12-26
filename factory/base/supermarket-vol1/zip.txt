@@ -1,0 +1,2 @@
+販売用ZIPの取得元（Release）: https://github.com/chain-movies/daihon-studio/releases/tag/product-supermarket-vol1-2026-12-26
+Assets の「販売用ZIP（BASE/BOOTHにアップロード）」= supermarket-vol1_2026-12-26.zip
