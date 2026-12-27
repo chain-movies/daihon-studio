@@ -1,5 +1,13 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-29 向け（火）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **nursery-vol2**（保育園・幼稚園 Vol.2 入園説明会 テロップ集（20デザイン）、Release 1/3）。prefix は **`ns2-`**（`ns-` は nursery-vol1 で使用済み。`ns2-` は未使用を確認済み）
+- brief は calendar.json の nursery-vol2 を読む。nursery-vol1 と分けて「入園説明会・申込・持ち物・1 日の流れ」。実在の園名は「〇〇」。断定的な表現（必ず・絶対）は避ける。手書き系フォントは 1 つだけ
+- PACKS は `'sweets-vol2'` の行の直後に `'nursery-vol2': { name: '保育園・幼稚園 Vol.2 入園説明会 テロップ集', short: '保育園 vol.2', price: 1980 }` を追加
+- 火曜なのでアプリは無し。水曜（12/30）は #31 の候補: apps/shift-request/（スタッフのシフト希望票・A4）か apps/menu-allergy/（アレルギー表示付きメニュー表）
+- calendar.json は 2027/4/5 以降を 2 本追加（4/3 hanabi-vol1・4/4 teishoku-vol1 は追加済み。空いている語: ケーキ（sweets と重複注意）・定食／食堂・おでん・パン Vol.2・美容室 Vol.2 など「Vol.2」シリーズが通りやすい。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-28 向け（月）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **sweets-vol2**（スイーツ Vol.2 バレンタイン、Release 1/2）。prefix は **`sw2-`**（`sw-` は sweets-vol1 で使用済み。`sw2-` は未使用を確認済み）
 - brief は calendar.json の sweets-vol2 を読む。sweets-vol1 と分けて「バレンタイン・チョコ・予約・ギフト」。実在のブランド名・百貨店名は不可。価格は「一例」。手書き系フォントは 1 つだけ

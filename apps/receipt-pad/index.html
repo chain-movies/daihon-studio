@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>領収書パッド メーカー｜店名・但し書き・連番入りの領収書を A4 に 3 面</title>
+<meta name="description" content="店名・住所・登録番号・但し書き・連番を入れるだけで、手書き用（金額空欄）または印字済みの領収書を A4 に 3 面で印刷。控え（半券）・収入印紙枠・税内訳・宛名「上様」、色 6 種、下地 4 種、1080×510 の PNG も。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 380px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#1d3557,#c9a227);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:6px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+/* ---- A4 ---- */
+.page{width:210mm;height:297mm;margin:0 auto 16px;background:#fff;color:#1b1b1b;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;position:relative;overflow:hidden}
+.rc{height:99mm;position:relative;display:flex;background:var(--bg2);border-bottom:0.3mm dashed #999}
+.rc:last-child{border-bottom:0}
+.rc.blank{background:#fff}
+.stub{width:48mm;border-right:0.3mm dashed #999;padding:6mm 4mm;display:flex;flex-direction:column;font-size:7.5pt;color:#333}
+.stub .h{font-weight:900;color:var(--c);letter-spacing:.2em;font-size:9pt;margin-bottom:2mm}
+.stub .l{border-bottom:0.2mm solid #999;padding:1.2mm 0 0.6mm;display:flex;gap:1mm;min-height:6.5mm;align-items:flex-end}
+.stub .l b{color:#666;font-weight:700;white-space:nowrap;font-size:6.5pt}
+.stub .l span{flex:1;text-align:right;font-weight:700;color:#1b1b1b}
+.stub .shop{margin-top:auto;font-size:6.5pt;color:#666;line-height:1.4}
+.body{flex:1;padding:6mm 8mm 5mm;display:flex;flex-direction:column;position:relative}
+.body .frame{position:absolute;inset:3mm;border:0.6mm solid var(--c);border-radius:1.5mm;pointer-events:none}
+.top{display:flex;align-items:flex-end;gap:4mm}
+.top .dt{font-size:9pt;color:#333;letter-spacing:.05em;white-space:nowrap}
+.top .ttl{flex:1;text-align:center;font-size:20pt;font-weight:900;letter-spacing:.5em;color:var(--c);text-indent:.5em;line-height:1}
+.top .no{font-size:9pt;color:#333;white-space:nowrap}
+.to{margin-top:4mm;display:flex;align-items:flex-end;gap:2mm;font-size:13pt;font-weight:700;border-bottom:0.3mm solid #1b1b1b;padding-bottom:1mm}
+.to .nm{flex:1;min-height:7mm}
+.to .sama{font-size:11pt}
+.amt{margin-top:4mm;display:flex;align-items:center;gap:3mm;border:0.5mm solid var(--c);border-radius:1.5mm;padding:2mm 4mm;background:#fff}
+.amt .lb{font-size:9pt;font-weight:700;color:var(--c);letter-spacing:.3em;white-space:nowrap}
+.amt .v{flex:1;font-size:20pt;font-weight:900;text-align:right;letter-spacing:.04em;line-height:1.1;min-height:9mm}
+.amt .v small{font-size:10pt;font-weight:700;margin-left:2mm;color:#333}
+.tax{display:flex;justify-content:flex-end;gap:5mm;font-size:7.5pt;color:#555;margin-top:1mm}
+.tadashi{margin-top:3mm;font-size:10pt;display:flex;gap:2mm;align-items:flex-end;border-bottom:0.2mm solid #999;padding-bottom:1mm}
+.tadashi b{white-space:nowrap;color:#555;font-size:9pt}
+.tadashi span{flex:1}
+.conf{font-size:8.5pt;color:#333;margin-top:1.5mm;letter-spacing:.05em}
+.btm{margin-top:auto;display:flex;align-items:flex-end;gap:4mm}
+.stamp{width:17mm;height:17mm;border:0.3mm solid #999;display:flex;align-items:center;justify-content:center;font-size:6pt;color:#777;text-align:center;line-height:1.2;flex:none}
+.shop{flex:1;text-align:right;font-size:8pt;line-height:1.45;color:#333}
+.shop .n{font-size:11pt;font-weight:900;color:#1b1b1b}
+.seal{width:12mm;height:12mm;border:0.4mm solid #c8412b;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:6.5pt;color:#c8412b;flex:none;opacity:.6}
+.wm{position:absolute;right:3mm;bottom:2mm;font-size:7pt;color:#bbb}
+.wmbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40pt;font-weight:900;color:rgba(0,0,0,.08);pointer-events:none;letter-spacing:.3em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">🧾</span><span>領収書パッド メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">店名・但し書き・連番入りを A4 に 3 面</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 1 面＋透かし</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>発行者</h3>
+    <label>店名・屋号</label><input type="text" id="shop" placeholder="例: 〇〇食堂">
+    <label>住所・電話（1〜2 行）</label><textarea id="addr" placeholder="〇〇県〇〇市〇〇 1-2-3&#10;TEL 000-0000-0000"></textarea>
+    <label>登録番号（インボイス・任意）</label><input type="text" id="reg" placeholder="T1234567890123">
+    <h3>内容</h3>
+    <label>但し書き</label>
+    <select id="tad"><option>お品代として</option><option>お食事代として</option><option>お飲物代として</option><option>商品代として</option><option>サービス料として</option><option>施術料として</option><option>レッスン料として</option><option>会費として</option><option value="">空欄（手書き）</option><option value="__custom">自由入力…</option></select>
+    <input type="text" id="tadCustom" placeholder="自由入力（例: 撮影料として）" style="margin-top:6px" hidden>
+    <label>宛名</label>
+    <select id="to"><option value="">空欄（手書き）</option><option value="上様">上様</option><option value="__custom">固定で入れる…</option></select>
+    <input type="text" id="toCustom" placeholder="例: 株式会社〇〇" style="margin-top:6px" hidden>
+    <label>金額</label>
+    <select id="amtMode"><option value="blank">空欄（手書き用）</option><option value="fixed">固定の金額を印字</option></select>
+    <div class="row" id="amtRow" hidden><div><label>税込金額（円）</label><input type="number" id="amt" value="3300" min="0" step="1"></div><div><label>税率</label><select id="rate"><option value="10">10%</option><option value="8">8%（軽減）</option><option value="0">内訳なし</option></select></div></div>
+    <label>日付</label>
+    <select id="dtMode"><option value="blank">空欄（　年　月　日）</option><option value="today">今日の日付を印字</option></select>
+    <h3>連番・枚数</h3>
+    <div class="row"><div><label>接頭辞</label><input type="text" id="pre" value="No." placeholder="No."></div><div><label>開始番号</label><input type="number" id="start" value="1" min="0"></div><div><label>桁数</label><select id="dig"><option>3</option><option selected>4</option><option>5</option></select></div></div>
+    <div class="row"><div><label>枚数（A4 1 枚に 3 面）</label><input type="number" id="cnt" value="6" min="1" max="300"></div><div><label>控え（半券）</label><select id="stub"><option value="1">左に付ける</option><option value="0">なし</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="stampBox"> 収入印紙の枠を入れる（5 万円以上の受取に）</label>
+    <label class="chk"><input type="checkbox" id="seal" checked> 印の目印（赤い丸）を入れる</label>
+    <h3>レイアウト</h3>
+    <div class="row"><div><label>色</label><div class="sw" id="sw"></div></div><div><label>下地</label><select id="bg2"><option value="#ffffff">白</option><option value="#fff6e5">クリーム</option><option value="#f6f1e7">生成り</option><option value="#eef3f8">淡いブルー</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="frame" checked> 枠線を入れる</label>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="png">1 面を PNG（1080×510）</button>
+    <div class="note">1 枚の A4 に 3 面（99mm 高さ）。点線で切り離してお使いください。控えを付けると左 48mm が半券になります。入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（1 面＋透かし）
+const COLORS=['#1d3557','#c8412b','#1f5a3a','#c9a227','#7a5c9e','#333333'];
+const $=id=>document.getElementById(id);
+const KEY='receipt-pad-v1';
+let S=load()||{shop:'',addr:'',reg:'',tad:'お品代として',tadCustom:'',to:'',toCustom:'',amtMode:'blank',amt:3300,rate:'10',dtMode:'blank',pre:'No.',start:1,dig:'4',cnt:6,stub:'1',stampBox:false,seal:true,bg2:'#ffffff',color:COLORS[0],frame:true};
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function yen(n){return '¥'+Number(n||0).toLocaleString('ja-JP');}
+function tad(){return S.tad==='__custom'?S.tadCustom:S.tad;}
+function toName(){return S.to==='__custom'?S.toCustom:S.to;}
+function dateStr(){if(S.dtMode==='today'){const d=new Date();return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日';}return '\u3000\u3000\u3000\u3000年\u3000\u3000月\u3000\u3000日';}
+function numStr(i){return (S.pre||'')+String((+S.start||0)+i).padStart(+S.dig||4,'0');}
+function taxLines(){const a=+S.amt||0,r=+S.rate;if(S.amtMode!=='fixed'||!r)return null;const base=Math.round(a/(1+r/100)),tax=a-base;return {base,tax,r};}
+function buildSide(){
+  for(const k of ['shop','addr','reg','tad','tadCustom','to','toCustom','amtMode','amt','rate','dtMode','pre','start','dig','cnt','stub','bg2'])$(k).value=S[k];
+  $('tadCustom').hidden=S.tad!=='__custom';$('toCustom').hidden=S.to!=='__custom';$('amtRow').hidden=S.amtMode!=='fixed';
+  for(const k of ['stampBox','seal','frame'])$(k).checked=!!S[k];
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});
+}
+for(const k of ['shop','addr','reg','tadCustom','toCustom','pre']){$(k).oninput=()=>{S[k]=$(k).value;render();};}
+for(const k of ['amt','start','cnt']){$(k).oninput=()=>{S[k]=+$(k).value;render();};}
+for(const k of ['tad','to','amtMode','rate','dtMode','dig','stub','bg2']){$(k).onchange=()=>{S[k]=$(k).value;$('tadCustom').hidden=S.tad!=='__custom';$('toCustom').hidden=S.to!=='__custom';$('amtRow').hidden=S.amtMode!=='fixed';render();};}
+for(const k of ['stampBox','seal','frame'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+function receiptHTML(i){const t=taxLines();const fixed=S.amtMode==='fixed';const nm=toName();const shopLines=[S.shop?`<div class="n">${esc(S.shop)}</div>`:'',...String(S.addr||'').split('\n').filter(Boolean).map(l=>`<div>${esc(l)}</div>`),S.reg?`<div>登録番号 ${esc(S.reg)}</div>`:''].join('');
+  const stub=S.stub==='1'?`<div class="stub"><div class="h">控</div><div class="l"><b>${esc(numStr(i))}</b></div><div class="l"><b>日付</b><span>${S.dtMode==='today'?esc(dateStr()):''}</span></div><div class="l"><b>宛名</b><span>${esc(nm)}</span></div><div class="l"><b>金額</b><span>${fixed?esc(yen(S.amt)):''}</span></div><div class="l"><b>但</b><span>${esc(tad())}</span></div><div class="shop">${S.shop?esc(S.shop):''}</div></div>`:'';
+  return `<div class="rc" style="--c:${S.color};--bg2:${S.bg2}">${stub}<div class="body">${S.frame?'<div class="frame"></div>':''}
+    <div class="top"><div class="dt">${esc(dateStr())}</div><div class="ttl">領収書</div><div class="no">${esc(numStr(i))}</div></div>
+    <div class="to"><div class="nm">${esc(nm)}</div><div class="sama">様</div></div>
+    <div class="amt"><div class="lb">金額</div><div class="v">${fixed?esc(yen(S.amt))+'<small>－</small>':''}</div></div>
+    ${t?`<div class="tax"><span>税抜 ${esc(yen(t.base))}</span><span>消費税（${t.r}%） ${esc(yen(t.tax))}</span></div>`:(fixed?'':'<div class="tax"><span>税抜　　　　　　円</span><span>消費税　　　　　　円</span></div>')}
+    <div class="tadashi"><b>但</b><span>${esc(tad())}</span></div>
+    <div class="conf">上記正に領収いたしました</div>
+    <div class="btm">${S.stampBox?'<div class="stamp">収入<br>印紙</div>':''}<div class="shop">${shopLines}</div>${S.seal?'<div class="seal">印</div>':''}</div>
+    ${DEMO?'<div class="wmbig">DEMO</div><div class="wm">DEMO</div>':''}</div></div>`;}
+function render(){save();const n=DEMO?1:Math.min(300,Math.max(1,+S.cnt||1));let html='';for(let p=0;p<Math.ceil(n/3);p++){let pg='';for(let k=0;k<3;k++){const i=p*3+k;pg+=i<n?receiptHTML(i):'<div class="rc blank"></div>';}html+=`<div class="page">${pg}</div>`;}$('pages').innerHTML=html;}
+function drawOne(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';const t=taxLines();const fixed=S.amtMode==='fixed';
+  x.fillStyle=S.bg2;x.fillRect(0,0,W,H);if(S.frame){x.strokeStyle=S.color;x.lineWidth=5;x.strokeRect(20,20,W-40,H-40);}
+  x.textBaseline='middle';x.fillStyle='#333';x.font=`500 20px ${F}`;x.textAlign='left';x.fillText(dateStr(),60,68);x.textAlign='right';x.fillText(numStr(0),W-60,68);
+  x.textAlign='center';x.fillStyle=S.color;x.font=`900 46px ${F}`;x.fillText('領 収 書',W/2,70);
+  x.textAlign='left';x.fillStyle='#1b1b1b';x.font=`700 28px ${F}`;x.fillText(toName(),70,132);x.textAlign='right';x.font=`700 22px ${F}`;x.fillText('様',W-60,136);x.fillRect(60,152,W-120,2);
+  x.strokeStyle=S.color;x.lineWidth=4;x.strokeRect(60,172,W-120,76);x.textAlign='left';x.fillStyle=S.color;x.font=`700 20px ${F}`;x.fillText('金　額',80,210);
+  if(fixed){x.textAlign='right';x.fillStyle='#1b1b1b';x.font=`900 44px ${F}`;x.fillText(yen(S.amt)+'－',W-80,210);}
+  x.textAlign='right';x.fillStyle='#555';x.font=`500 16px ${F}`;x.fillText(t?`税抜 ${yen(t.base)}　消費税（${t.r}%） ${yen(t.tax)}`:(fixed?'':'税抜　　　　円　消費税　　　　円'),W-60,268);
+  x.textAlign='left';x.fillStyle='#1b1b1b';x.font=`500 22px ${F}`;x.fillText('但　'+tad(),60,300);x.fillStyle='#999';x.fillRect(60,318,W-120,1);x.fillStyle='#333';x.font=`500 17px ${F}`;x.fillText('上記正に領収いたしました',60,340);
+  const lines=String(S.addr||'').split('\n').filter(Boolean).concat(S.reg?['登録番号 '+S.reg]:[]);const L=(S.shop?1:0)+lines.length;const right=S.seal?W-108:W-60;let y=H-42-Math.max(0,L-1)*20;
+  x.textAlign='right';if(S.shop){x.fillStyle='#1b1b1b';x.font=`900 23px ${F}`;x.fillText(S.shop,right,y);y+=22;}
+  x.fillStyle='#333';x.font=`500 15px ${F}`;lines.forEach(l=>{x.fillText(l,right,y);y+=20;});
+  if(S.seal){x.strokeStyle='rgba(200,65,43,.6)';x.lineWidth=3;x.beginPath();x.arc(W-62,H-74,24,0,Math.PI*2);x.stroke();x.fillStyle='rgba(200,65,43,.6)';x.font=`500 13px ${F}`;x.textAlign='center';x.fillText('印',W-62,H-74);}
+  if(S.stampBox){x.strokeStyle='#999';x.lineWidth=2;x.strokeRect(60,H-122,78,78);x.fillStyle='#777';x.font=`500 14px ${F}`;x.textAlign='center';x.fillText('収入',99,H-93);x.fillText('印紙',99,H-73);}
+  if(DEMO){x.fillStyle='rgba(0,0,0,.15)';x.font=`900 200px ${F}`;x.textAlign='center';x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>drawOne(1080,510).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='receipt.png';a.click();toast('PNG を保存');},'image/png');
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>
