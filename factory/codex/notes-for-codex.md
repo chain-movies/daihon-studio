@@ -1,5 +1,13 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-30 向け（水）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **seijin-vol1**（成人式・振袖レンタル テロップ集（20デザイン）、Release 1/4）。prefix は **`sj-`**（未使用を確認済み）
+- brief は calendar.json の seijin-vol1 を読む。自治体名・会場名は「〇〇」。振袖レンタル・写真館・美容室の前撮り告知にも使えるように。筆文字（Yuji Syuku）は 1 つだけ。価格は「一例」
+- PACKS は `'nursery-vol2'` の行の直後に `'seijin-vol1': { name: '成人式・振袖レンタル テロップ集', short: '成人式', price: 1980 }` を追加
+- 水曜なのでアプリ 1 本: #31 は apps/shift-request/（スタッフのシフト希望票: 月を選ぶ → 日付×スタッフの表、休み希望／出勤可の記号、締切・提出先、A4 横、PNG）を本命、代替は apps/menu-allergy/（アレルギー 28 品目の表示付きメニュー表）。listing.md と README.txt、apps/index.html のカード（`receipt-pad/` のカードの前に挿入）、roadmap の #31 行を忘れずに
+- calendar.json は 2027/4/7 以降を 2 本追加（4/5 hairsalon-vol2・4/6 oden-vol1 は追加済み。メガネ・着物・パン Vol.2・鞄・ワイン・犬は既にキューにあるので不可。候補: 文房具店（brief は今日のスクリプト参照）・ケーキ（sweets と重複注意）・既存パックの Vol.2（vol1 の pack id を brief に書く）。必ずタイトルの regex 重複チェックを通す）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-29 向け（火）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **nursery-vol2**（保育園・幼稚園 Vol.2 入園説明会 テロップ集（20デザイン）、Release 1/3）。prefix は **`ns2-`**（`ns-` は nursery-vol1 で使用済み。`ns2-` は未使用を確認済み）
 - brief は calendar.json の nursery-vol2 を読む。nursery-vol1 と分けて「入園説明会・申込・持ち物・1 日の流れ」。実在の園名は「〇〇」。断定的な表現（必ず・絶対）は避ける。手書き系フォントは 1 つだけ
