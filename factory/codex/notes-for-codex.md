@@ -1,5 +1,13 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2026-12-31 向け（木）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **kaitori-vol1**（買取・リサイクルショップ テロップ集（20デザイン）、Release 01/05）。prefix 候補は `ka-`（既存 id の使用数 0。0 なので使ってよい）
+- brief は calendar.json の kaitori-vol1 を読む。実在の店名・ブランド名は「〇〇」。価格は「一例」。手書き・筆系フォントは 1 つだけ
+- PACKS は `'seijin-vol1'` の行の直後に `'kaitori-vol1': { name: '買取・リサイクルショップ テロップ集', short: '買取', price: 1980 }` を追加
+- 木曜なのでアプリは無し。金曜（1/1）は #32 の候補: apps/menu-allergy/（アレルギー 28 品目の表示付きメニュー表）か apps/price-sign/（値札・プライスカード A4 面付け）
+- calendar.json は 2027/4/9 以降を 2 本追加（4/7 karaoke-vol1・4/8 rentacar-vol1 は追加済み。残り候補: 映画館・ミニシアター（brief は今日のスクリプト参照）・ボウリング場・結婚相談所・観光バス。文具・ラーメン・花屋・ペット・犬・メガネ・着物・鞄・ワイン・ケーキは既存と重複。regex は「店の種類」の語だけにして、機能語（定期便・券売機）は入れない）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2026-12-30 向け（水）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **seijin-vol1**（成人式・振袖レンタル テロップ集（20デザイン）、Release 1/4）。prefix は **`sj-`**（未使用を確認済み）
 - brief は calendar.json の seijin-vol1 を読む。自治体名・会場名は「〇〇」。振袖レンタル・写真館・美容室の前撮り告知にも使えるように。筆文字（Yuji Syuku）は 1 つだけ。価格は「一例」
