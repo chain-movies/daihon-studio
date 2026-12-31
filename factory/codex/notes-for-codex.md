@@ -1,5 +1,13 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2027-01-02 向け（土）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **exterior-vol1**（外構・エクステリア テロップ集（20デザイン）、Release 1/7）。prefix は **`ext-`** を使う（`ex-` は既存パックで使用済み・20 件。`ext-` が未使用か `grep -c "id: \'ext-" telop/designs.js` で確認）
+- brief は calendar.json の exterior-vol1 を読む。実在の会社名・メーカー名は「〇〇」。価格は「一例」。工事の仕上がりを断定しない
+- PACKS は `'dance-vol1'` の行の直後に `'exterior-vol1': { name: '外構・エクステリア テロップ集', short: '外構', price: 1980 }` を追加
+- 土曜なのでアプリは無し。月曜（1/4）は #33 の候補: apps/price-sign/（値札・プライスカード A4 面付け）か apps/opening-notice/（開店・移転・閉店のお知らせ A4＋SNS）
+- calendar.json は 2027/4/13 以降を 2 本追加（4/11 konkatsu-vol1・4/12 bus-vol1 は追加済み。残り候補: ドッグラン（brief は今日のスクリプト参照・regex は「ドッグラン|ペットホテル」）・用途別パック「求人・採用 Vol.3」「閉店セール・移転案内」。regex は店の種類の語だけ）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2027-01-01 向け（金）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **dance-vol1**（ダンス・バレエ教室 テロップ集（20デザイン）、Release 1/6）。prefix は **`dn-`**（未使用を確認済み。`da-` も未使用）
 - brief は calendar.json の dance-vol1 を読む。実在の教室名・楽曲名・ブランド名は「〇〇」。価格は「一例」。手書き・ポップ系フォントは 1 つだけ

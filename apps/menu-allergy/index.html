@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アレルギー表示付きメニュー表 メーカー｜品名と原材料のチェックで A4 のメニューと一覧表</title>
+<meta name="description" content="品名・価格・アレルゲン（特定原材料 8 品目＋推奨 20 品目）を入れるだけで、アレルギー表示付きの A4 メニュー表と、品目×アレルゲンの一覧表（マトリクス）を同時に作成。注意書き・店名・色 6 種、1080×1350 の PNG。ブラウザ内だけで完結。">
+<style>
+:root{--bg:#0d0d0d;--surface:#1a1a19;--surface2:#232322;--surface3:#2b2b29;--ink:#fff;--ink2:#c3c2b7;--muted:#898781;--line:#2c2c2a;--accent:#e5484d;--warn:#fab219;--ok:#3fb950;--blue:#3987e5;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;font-size:13.5px;line-height:1.6}
+#app{display:grid;grid-template-columns:1fr 400px;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header .logo{display:flex;align-items:center;gap:9px;font-weight:700}
+header .logo .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#c8412b,#f2c14e);display:flex;align-items:center;justify-content:center;font-size:14px}
+header .sp{flex:1}
+header a{font-size:11px;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 8px;text-decoration:none}
+header .demo{font-size:11px;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:2px 8px}
+main{overflow:auto;padding:16px;background:#2a2a28}
+aside{background:var(--surface);border-left:1px solid var(--line);overflow:auto;padding:12px}
+h3{font-size:12px;color:var(--muted);font-weight:600;margin:14px 0 6px;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--ink2);margin:8px 0 2px}
+input[type=text],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 10px;font:inherit}
+textarea{resize:vertical;min-height:54px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;width:100%;margin-top:8px}
+.btn:hover{background:var(--surface3)}
+.btn.primary{background:var(--accent);border-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;margin:6px 0}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.sw button{width:28px;height:28px;border-radius:8px;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+.items{display:flex;flex-direction:column;gap:6px}
+.item{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:8px}
+.item .r1{display:flex;gap:6px}.item .r1 input:first-child{flex:2}.item .r1 input{flex:1}
+.item .al{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.item .al button{font-size:10.5px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:6px;padding:1px 6px;cursor:pointer}
+.item .al button.on{background:#c8412b;border-color:#c8412b;color:#fff}
+.item .al button.rec.on{background:#b8860b;border-color:#b8860b}
+.item .al .sep{width:100%;height:0}
+.item .x{float:right;font-size:11px;color:var(--muted);cursor:pointer;background:none;border:0}
+/* ---- pages ---- */
+.page{background:#fff;color:#1b1b1b;width:210mm;height:297mm;margin:0 auto 16px;box-shadow:0 20px 60px rgba(0,0,0,.5);page-break-after:always;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:12mm 14mm}
+.page.land{width:297mm;height:210mm;padding:10mm 12mm}
+.hd{border-bottom:0.6mm solid var(--c);padding-bottom:2mm;display:flex;align-items:flex-end;gap:4mm}
+.hd .ttl{font-size:17pt;font-weight:900;color:var(--c);letter-spacing:.08em}
+.hd .ttl small{display:block;font-size:8pt;color:#777;font-weight:700;letter-spacing:.2em}
+.hd .shop{margin-left:auto;font-size:10pt;font-weight:700;color:#333}
+.lead{font-size:8pt;color:#555;margin:2mm 0 3mm;line-height:1.5}
+.mi{display:flex;align-items:flex-start;gap:3mm;padding:2.2mm 0;border-bottom:0.2mm dotted #999}
+.mi .nm{flex:1}
+.mi .nm b{font-size:11.5pt;display:block}
+.mi .nm small{font-size:7.5pt;color:#666}
+.mi .pr{font-size:11pt;font-weight:700;white-space:nowrap;min-width:18mm;text-align:right}
+.mi .ch{display:flex;flex-wrap:wrap;gap:1mm;width:74mm;flex:none;align-content:flex-start}
+.mi .ch span{font-size:7pt;border-radius:1mm;padding:0.3mm 1.6mm;border:0.2mm solid #c8412b;color:#c8412b;font-weight:700}
+.mi .ch span.rec{border-color:#b8860b;color:#b8860b}
+.mi .ch span.none{border-color:#999;color:#999;font-weight:500}
+.lg{margin-top:auto;padding-top:3mm;font-size:7.5pt;color:#555;line-height:1.5;border-top:0.2mm solid #ccc}
+.lg b{color:#c8412b}
+.lg i{color:#b8860b;font-style:normal;font-weight:700}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin-top:3mm}
+th,td{border:0.2mm solid #888;text-align:center;font-size:7.5pt;padding:0.6mm 0.5mm;overflow:hidden}
+th{background:var(--c);color:#fff;font-weight:700;height:8mm}
+th.rec{background:#b8860b}
+td.n{text-align:left;padding-left:2mm;font-weight:700;white-space:nowrap;text-overflow:ellipsis}
+td.m{font-size:10pt;font-weight:900;color:#c8412b}
+td.m.rec{color:#b8860b}
+td.r{text-align:left;font-size:7pt;color:#444;padding-left:1.5mm}
+.wm{position:absolute;right:3mm;bottom:2mm;font-size:7pt;color:#bbb}
+.wmbig{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60pt;font-weight:900;color:rgba(0,0,0,.07);pointer-events:none;letter-spacing:.3em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface3);border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:12px;display:none}
+@media print{body{background:#fff}#app{display:block;height:auto}header,aside,.toast{display:none!important}main{padding:0;overflow:visible;background:#fff}.page{box-shadow:none;margin:0}@page{size:A4;margin:0}}
+@media (max-width:1000px){#app{grid-template-columns:1fr;grid-template-rows:56px auto 1fr}header{grid-column:1}aside{border-left:0;border-bottom:1px solid var(--line);max-height:50vh}.page{width:100%;height:auto;aspect-ratio:210/297}.page.land{aspect-ratio:297/210}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="mark">🍽</span><span>アレルギー表示付きメニュー表 メーカー</span><span style="color:var(--muted);font-weight:400;font-size:11.5px">品名とチェックで A4 のメニューと一覧表</span></div>
+    <div class="sp"></div>
+    <span class="demo" id="demoBadge" hidden>デモ版: 3 品まで・透かしあり</span>
+    <a href="../../shop/">素材集・製品版 →</a>
+  </header>
+  <main id="pages"></main>
+  <aside>
+    <h3>お店</h3>
+    <div class="row"><div><label>店名</label><input type="text" id="shop" placeholder="例: 〇〇食堂"></div><div><label>見出し</label><input type="text" id="ttl" value="メニュー・アレルギー表示"></div></div>
+    <h3>メニュー（品名・価格・補足・アレルゲン）</h3>
+    <div class="items" id="items"></div>
+    <button class="btn" id="add">＋ 品を追加</button>
+    <button class="btn" id="sample">例を入れる（5 品）</button>
+    <h3>注意書き</h3>
+    <textarea id="lead" rows="3">特定原材料 8 品目（赤）と推奨 20 品目（金）を表示しています。同じ厨房で他の原材料も扱うため、微量の混入（コンタミネーション）の可能性があります。重い症状の方は注文前にスタッフへお申し出ください。</textarea>
+    <h3>レイアウト</h3>
+    <div class="row"><div><label>色</label><div class="sw" id="sw"></div></div><div><label>出すページ</label><select id="pages_mode"><option value="both">メニュー表＋一覧表</option><option value="menu">メニュー表だけ</option><option value="matrix">一覧表だけ（A4 横）</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="showRec" checked> 推奨 20 品目も表示する</label>
+    <label class="chk"><input type="checkbox" id="showNone" checked> 該当なしの品に「該当なし」を出す</label>
+    <h3>書き出し</h3>
+    <button class="btn primary" id="print">A4 で印刷 / PDF 保存</button>
+    <button class="btn" id="png">メニュー表を PNG（1080×1350）</button>
+    <div class="note">特定原材料 8 品目: えび・かに・くるみ・小麦・そば・卵・乳・落花生。推奨 20 品目: アーモンド・あわび・いか・いくら・オレンジ・カシューナッツ・キウイフルーツ・牛肉・ごま・さけ・さば・大豆・鶏肉・バナナ・豚肉・マカダミアナッツ・もも・やまいも・りんご・ゼラチン。表示内容は各店の責任でご確認ください。入力はこのブラウザの中（localStorage）にだけ保存され、外部には送信されません。</div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DEMO=false; // 製品版 false／デモ版 true（3 品＋透かし）
+const COLORS=['#1f5a3a','#c8412b','#1d3557','#8b5a2b','#7a5c9e','#333333'];
+const A8=['えび','かに','くるみ','小麦','そば','卵','乳','落花生'];
+const A20=['アーモンド','あわび','いか','いくら','オレンジ','カシューナッツ','キウイフルーツ','牛肉','ごま','さけ','さば','大豆','鶏肉','バナナ','豚肉','マカダミアナッツ','もも','やまいも','りんご','ゼラチン'];
+const $=id=>document.getElementById(id);
+const KEY='menu-allergy-v1';
+const SAMPLE=[{n:'唐揚げ定食',p:'¥850',s:'国産鶏・特製だれ',a:['小麦','卵','乳','大豆','鶏肉','ごま']},{n:'焼き魚定食（さば）',p:'¥900',s:'大根おろし付き',a:['さば','大豆','小麦']},{n:'えび天うどん',p:'¥780',s:'',a:['えび','小麦','卵','大豆','さば']},{n:'野菜カレー',p:'¥750',s:'辛さ控えめ',a:['小麦','乳','りんご','大豆']},{n:'おにぎり（鮭）',p:'¥220',s:'',a:['さけ']}];
+let S=load()||{shop:'',ttl:'メニュー・アレルギー表示',items:JSON.parse(JSON.stringify(SAMPLE)),lead:$('lead').value,color:COLORS[0],pages_mode:'both',showRec:true,showNone:true};
+if(DEMO)$('demoBadge').hidden=false;
+function load(){try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function items(){let a=S.items.filter(i=>i.n);if(DEMO)a=a.slice(0,3);return a;}
+function buildItems(){const box=$('items');box.innerHTML='';S.items.forEach((it,idx)=>{const d=document.createElement('div');d.className='item';
+  d.innerHTML=`<button class="x" data-del="${idx}">削除</button><div class="r1"><input type="text" placeholder="品名" value="${esc(it.n)}" data-k="n"><input type="text" placeholder="価格" value="${esc(it.p)}" data-k="p"></div><input type="text" placeholder="補足（任意）" value="${esc(it.s)}" data-k="s" style="margin-top:6px"><div class="al">${A8.map(a=>`<button class="${it.a.includes(a)?'on':''}" data-a="${a}">${a}</button>`).join('')}<span class="sep"></span>${A20.map(a=>`<button class="rec ${it.a.includes(a)?'on':''}" data-a="${a}">${a}</button>`).join('')}</div>`;
+  d.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{it[inp.dataset.k]=inp.value;render();});
+  d.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;const i=it.a.indexOf(a);if(i>=0)it.a.splice(i,1);else it.a.push(a);b.classList.toggle('on');render();});
+  d.querySelector('[data-del]').onclick=()=>{S.items.splice(idx,1);buildItems();render();};
+  box.appendChild(d);});}
+function buildSide(){$('shop').value=S.shop;$('ttl').value=S.ttl;$('lead').value=S.lead;$('pages_mode').value=S.pages_mode;$('showRec').checked=S.showRec;$('showNone').checked=S.showNone;
+  const sw=$('sw');sw.innerHTML='';COLORS.forEach(c=>{const b=document.createElement('button');b.style.background=c;b.className=c===S.color?'on':'';b.onclick=()=>{S.color=c;render();buildSide();};sw.appendChild(b);});buildItems();}
+for(const k of ['shop','ttl','lead']){$(k).oninput=()=>{S[k]=$(k).value;render();};}
+$('pages_mode').onchange=()=>{S.pages_mode=$('pages_mode').value;render();};
+for(const k of ['showRec','showNone'])$(k).onchange=()=>{S[k]=$(k).checked;render();};
+$('add').onclick=()=>{S.items.push({n:'',p:'',s:'',a:[]});buildItems();render();};
+$('sample').onclick=()=>{S.items=JSON.parse(JSON.stringify(SAMPLE));buildItems();render();};
+function sortA(arr){return [...A8.filter(a=>arr.includes(a)),...(S.showRec?A20.filter(a=>arr.includes(a)):[])];}
+function chips(it){const a=sortA(it.a);if(!a.length)return S.showNone?'<span class="none">該当なし</span>':'';return a.map(x=>`<span class="${A20.includes(x)?'rec':''}">${esc(x)}</span>`).join('');}
+function hd(){return `<div class="hd"><div class="ttl"><small>ALLERGEN INFORMATION</small>${esc(S.ttl||'メニュー・アレルギー表示')}</div><div class="shop">${esc(S.shop)}</div></div>`;}
+function legend(){return `<div class="lg"><b>■ 赤 = 特定原材料 8 品目</b>（えび・かに・くるみ・小麦・そば・卵・乳・落花生）${S.showRec?'　<i>■ 金 = 特定原材料に準ずる 20 品目</i>':''}<br>${esc(S.lead)}</div>`;}
+function menuPages(){const its=items();const per=14;const pages=[];for(let i=0;i<Math.max(1,its.length);i+=per)pages.push(its.slice(i,i+per));
+  return pages.map((pg,pi)=>`<div class="page" style="--c:${S.color}">${hd()}${pi===0?'':''}<div>${pg.map(it=>`<div class="mi"><div class="nm"><b>${esc(it.n)}</b>${it.s?`<small>${esc(it.s)}</small>`:''}</div><div class="ch">${chips(it)}</div><div class="pr">${esc(it.p)}</div></div>`).join('')}</div>${legend()}${DEMO?'<div class="wmbig">DEMO</div><div class="wm">DEMO</div>':''}</div>`).join('');}
+function matrixPages(){const its=items();const per=22;const pages=[];for(let i=0;i<Math.max(1,its.length);i+=per)pages.push(its.slice(i,i+per));
+  const th=`<th style="width:52mm;text-align:left;padding-left:2mm">品名</th>${A8.map(a=>`<th style="width:13mm">${a}</th>`).join('')}${S.showRec?'<th class="rec">特定原材料に準ずる 20 品目</th>':''}`;
+  return pages.map(pg=>`<div class="page land" style="--c:${S.color}">${hd()}<table><thead><tr>${th}</tr></thead><tbody>${pg.map(it=>`<tr><td class="n">${esc(it.n)}${it.p?` <span style="color:#777;font-weight:500">${esc(it.p)}</span>`:''}</td>${A8.map(a=>`<td class="m">${it.a.includes(a)?'●':''}</td>`).join('')}${S.showRec?`<td class="r">${A20.filter(a=>it.a.includes(a)).join('・')||(S.showNone?'<span style="color:#aaa">—</span>':'')}</td>`:''}</tr>`).join('')}</tbody></table>${legend()}${DEMO?'<div class="wmbig">DEMO</div><div class="wm">DEMO</div>':''}</div>`).join('');}
+function render(){save();let html='';if(S.pages_mode!=='matrix')html+=menuPages();if(S.pages_mode!=='menu')html+=matrixPages();$('pages').innerHTML=html;}
+function drawOne(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const F='"Hiragino Sans","Noto Sans JP",sans-serif';const its=items().slice(0,12);
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='middle';
+  x.fillStyle=S.color;x.font=`900 42px ${F}`;x.textAlign='left';x.fillText(S.ttl||'メニュー・アレルギー表示',60,80);x.textAlign='right';x.fillStyle='#333';x.font=`700 24px ${F}`;x.fillText(S.shop||'',W-60,84);x.fillStyle=S.color;x.fillRect(60,115,W-120,4);
+  let y=160;const rh=Math.min(88,(H-320)/Math.max(1,its.length));
+  its.forEach(it=>{x.textAlign='left';x.fillStyle='#1b1b1b';x.font=`700 26px ${F}`;x.fillText(it.n,60,y);x.textAlign='right';x.fillText(it.p||'',W-60,y);
+    if(it.s){x.textAlign='left';x.fillStyle='#666';x.font=`500 16px ${F}`;x.fillText(it.s,60,y+26);}
+    const a=sortA(it.a);let cx=W-60;x.font=`700 15px ${F}`;x.textAlign='right';
+    if(!a.length&&S.showNone){x.fillStyle='#999';x.fillText('該当なし',cx,y+rh*0.42);}
+    else{[...a].reverse().forEach(al=>{const w=x.measureText(al).width+16;const col=A20.includes(al)?'#b8860b':'#c8412b';x.strokeStyle=col;x.lineWidth=2;x.strokeRect(cx-w,y+rh*0.42-12,w,24);x.fillStyle=col;x.fillText(al,cx-8,y+rh*0.42);cx-=w+6;});}
+    x.fillStyle='#ccc';x.fillRect(60,y+rh-10,W-120,1);y+=rh;});
+  x.textAlign='left';x.fillStyle='#c8412b';x.font=`700 17px ${F}`;x.fillText('■ 赤 = 特定原材料 8 品目'+(S.showRec?'　■ 金 = 準ずる 20 品目':''),60,H-120);
+  x.fillStyle='#555';x.font=`500 15px ${F}`;const words=String(S.lead||'');let line='',ly=H-90;for(const ch of words){if(x.measureText(line+ch).width>W-120){x.fillText(line,60,ly);line=ch;ly+=22;if(ly>H-30)break;}else line+=ch;}if(ly<=H-30)x.fillText(line,60,ly);
+  if(DEMO){x.fillStyle='rgba(0,0,0,.12)';x.font=`900 220px ${F}`;x.textAlign='center';x.fillText('DEMO',W/2,H/2);}
+  return c;}
+$('png').onclick=()=>drawOne(1080,1350).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='menu-allergy.png';a.click();toast('PNG を保存');},'image/png');
+$('print').onclick=()=>window.print();
+let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200);}
+buildSide();render();
+</script>
+</body>
+</html>
