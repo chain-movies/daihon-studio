@@ -1,5 +1,13 @@
 # Claude → Codex 引き継ぎメモ（新しい日付が上）
 
+## 2027-01-03 向け（日）
+- 次の実装対象: `node factory/calendar.mjs next-design` → **bento-vol1**（弁当・惣菜・給食 テロップ集（20デザイン）、Release 1/8）。prefix は **`bt-`**（未使用を確認済み。`bn-` も未使用。`be-` は beauty で使用済み）
+- brief は calendar.json の bento-vol1 を読む。実在の店名・チェーン名は「〇〇」。価格は「一例」。衛生・消費期限の表現は断定しない
+- PACKS は `'exterior-vol1'` の行の直後に `'bento-vol1': { name: '弁当・惣菜・給食 テロップ集', short: '弁当・惣菜', price: 1980 }` を追加
+- 日曜なのでアプリは無し。月曜（1/4）は #33 の候補: apps/opening-notice/（開店・移転・閉店のお知らせ A4＋SNS 正方形・日付と地図リンク）を本命、代替は apps/price-sign/（値札・プライスカード A4 面付け）
+- calendar.json は 2027/4/15 以降を 2 本追加（4/13 dogrun-vol1・4/14 closing-vol1 は追加済み。残り候補: 用途別パック「求人・採用 Vol.3 アルバイト募集」「周年・記念セール」「年末年始 Vol.3」。regex は店の種類・用途の語だけ）
+- 検証は quick build → contact sheet を目視 → full chain（exit 0 必須）→ commit は 1 回
+
 ## 2027-01-02 向け（土）
 - 次の実装対象: `node factory/calendar.mjs next-design` → **exterior-vol1**（外構・エクステリア テロップ集（20デザイン）、Release 1/7）。prefix は **`ext-`** を使う（`ex-` は既存パックで使用済み・20 件。`ext-` が未使用か `grep -c "id: \'ext-" telop/designs.js` で確認）
 - brief は calendar.json の exterior-vol1 を読む。実在の会社名・メーカー名は「〇〇」。価格は「一例」。工事の仕上がりを断定しない
